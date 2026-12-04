@@ -1,3 +1,21 @@
+# V2.7.0 — Smart Intraday & Entry Diagnostics
+
+## Cập nhật
+Giải nén ZIP full source và ghi đè toàn bộ repo GitHub Pages, gồm `index.html` và `js/` (worker phải cùng phiên bản). Giữ dữ liệu, cấu hình bot riêng. Ctrl+F5, kiểm tra tiêu đề V2.7.0. Không có đặt lệnh thật.
+
+## Thay đổi V2.7
+- Intraday 5m/15m/30m ở Entry linh hoạt: dùng Supertrend (hoặc Trend Score nếu tắt), Bollinger, Stoch RSI, cấu trúc và nhịp tiếp diễn ngắn; giảm điều kiện trùng lặp. Entry chặt và Swing giữ công thức Entry trước đó. Khung xác nhận: 5m→30m, 15m→1h, 30m→1h, 1h→4h, 4h→1d. Chỉ dùng nến đã đóng cho xác nhận.
+- Entry Location Score 0–100, gồm vị trí so với vùng giá, swing, khoảng cách BB, mức đuổi giá và khoảng trống tới biên gần đây. Tham gia xếp hạng Entry Intraday, không thêm ngưỡng Gate bắt buộc. Không phải xác suất thắng. Không phải mô hình hỗ trợ/kháng cự dự báo chính xác.
+- Walk-forward theo khung: 5m 6000/1500; 15m & 30m 4000/1000; 1h & 4h 5000/1000; 1d 1000/200. Nếu lịch sử thiếu, cửa sổ train đầu tiên có thể ngắn hơn. Giữ mặc định yêu cầu 50000 nến, hiển thị số nến thực tải.
+- Auto thử tối đa 18 cấu hình cho cả LONG và SHORT: SL 1/1.5 ATR hoặc swing đã xác nhận + đệm 0.25 ATR; RR 0.5/1.5/3; Standard/Fast (9 cấu hình khi Static). SL swing bị loại nếu anchor không hợp lệ hoặc khoảng SL ngoài 0.5–3 ATR. Cấu hình thủ công có SL swing. Giữ giới hạn thời gian giữ theo chiến lược V2.6.1, chưa ép đóng trong ngày.
+- Khi train cục bộ thiếu mẫu, có thể chọn cấu hình từ train cùng chiến lược/cùng hướng qua các Regime; mẫu train được loại chồng lệnh và chỉ dùng giao dịch đóng trước fold. Không fallback nếu đã đủ mẫu cục bộ nhưng không đạt chất lượng. Gate 1 vẫn đòi bằng chứng OOS chính sách Auto và cấu hình đúng hướng, chiến lược, Regime; không trộn mẫu để cấp PASS.
+- Bật/tắt riêng từng cặp LONG/SHORT và chiến lược trong Chỉnh Quality Gate / SL / TP, bấm Áp dụng; dùng chung cho biểu đồ, backtest, Scanner và đa khung. Chọn một cặp để chạy độc lập.
+- Bảng Chẩn đoán 4 cấp: kỹ thuật gốc dùng SL/TP tham chiếu tĩnh; qua Regime dùng cùng tham chiếu; sau Auto trước Gate; qua Triple Gate. Tất cả cùng cửa sổ OOS và đệm cuối fold, một lệnh mở tại một thời điểm trong mỗi replay, nhưng khác lựa chọn cấu hình/thoát lệnh nên không phải phép tách nhân quả hoàn toàn. Bảng chi tiết chiến lược gốc có thể chồng lệnh giữa các nhóm Regime. Thống kê setup và lý do loại là lượt, không phải số giao dịch danh mục. Không dùng các lệnh đối chứng để cấp PASS LIVE. Nhóm-fold không có Auto là chẩn đoán, không phải tiêu chí lựa chọn dựa trên OOS.
+- Giữ Triple Gate, ngưỡng preset, Adaptive Exit, realtime, bảng xếp hạng gọn 8 cột/10 dòng của V2.6.2.
+
+## Kiểm chứng và giới hạn
+Thông số Entry và cửa sổ là giả thuyết để kiểm chứng ngoài mẫu, không bảo đảm sinh lời. Tối ưu SL/TP độc lập theo hướng và Regime, chưa tự tối ưu toàn bộ trọng số/chỉ báo Entry theo hướng. Cần đối chiếu cùng giai đoạn OOS, cùng chi phí và dữ liệu thật; 15m/4h khác thời lượng lịch sử. Giữ chế độ mô phỏng. Không kết nối tài khoản giao dịch thật, không chạy 24/7, chưa kiểm thử sàn thật. Không phải danh mục đa mã đồng thời. Các mục phiên bản cũ dưới đây chỉ là lịch sử.
+
 ## V2.6.2 – Compact Strategy Ranking (UI hotfix)
 
 - Bảng xếp hạng còn 8 cột, 10 nhóm/trang, lọc LONG/SHORT, mặc định ẩn nhóm không có mẫu ở bất kỳ lớp bằng chứng nào.
