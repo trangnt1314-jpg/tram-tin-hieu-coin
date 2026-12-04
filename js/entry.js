@@ -1,7 +1,7 @@
 /* Intraday V2: independent causal setups, shared chart indicator formulas. */
 (function(root){'use strict';
 const I=typeof module==='object'?require('./chart-indicators'):root.ChartIndicators;
-const names={pullback:'Trend Pullback',bollinger:'Bollinger Reversal',momentum:'Momentum Entry',structure:'Structure Reversal',breakout:'Breakout'};
+const names={pullback:'Trend Pullback',bollinger:'Bollinger Reversal',momentum:'Momentum Entry',structure:'Structure Reversal',breakout:'Breakout',continuation:'Strong Trend Continuation'};
 const setups=Object.keys(names),finite=Number.isFinite,mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const cfg=Object.freeze({minTrendCoverage:60,minReversalCoverage:50,maxExtensionATR:1.5});
 function analyze(candles,{now=Date.now(),preview=false,trend=null,reversal=null,higher=null,higherRequired=true,allowShort=true,breakout=5,enabled=setups}={}){
@@ -27,6 +27,10 @@ function analyze(candles,{now=Date.now(),preview=false,trend=null,reversal=null,
  add('bollinger',score>=-30&&hs>=-40,[['Chạm biên và đóng lại trong Bollinger',touch&&inside],['Stoch RSI cắt từ vùng quá bán/mua',cross&&low]],band);
  add('momentum',score>=10&&hs>=-15&&oppOK,[['ROC đổi dấu',sg*roc>0&&sg*oldROC<=0],['Kalman cùng hướng',finite(kal?.score)&&sg*kal.score>0],['Stoch RSI đồng thuận',aligned],['CVD hoặc volume đồng thuận',finite(flow?.score)&&sg*flow.score>10||vol>=1.05]],k.o);
  add('structure',finite(reversal[key])&&reversal['coverage'+cap]>=50&&reversal.direction===key&&reversal[key]>=35&&score>=-25&&hs>=-35&&oppOK,[['Phá swing đã xác nhận',swingBreak],['Phân kỳ RSI hoặc CVD',div],['Stoch RSI xác nhận',aligned]],swing);
+ const dmi=trend.rows?.find(x=>x.id==='dmi'&&x.enabled!==false),supertrend=trend.rows?.find(x=>x.id==='supertrend'&&x.enabled!==false),structure=trend.rows?.find(x=>x.id==='structure'&&x.enabled!==false);
+ const shortLevel=sg===1?Math.max(...c.slice(-4,-1).map(x=>x.h)):Math.min(...c.slice(-4,-1).map(x=>x.l));
+ const resume=sg*(k.c-shortLevel)>0||sg*(c.at(-2).c-c.at(-3).c)<=0&&sg*(k.c-c.at(-2).c)>0;
+ add('continuation',score>=40&&hs>=10&&oppOK,[['ADX ≥25, DMI cùng hướng',dmi?.adx>=25&&sg*(dmi.plus-dmi.minus)>0],['Kalman và ROC cùng hướng',sg*kal?.score>0&&sg*roc>0],['Cấu trúc hoặc Supertrend cùng hướng',sg*structure?.score>0||sg*supertrend?.score>0],['Stoch RSI đồng thuận (không cần giao cắt)',sg*(a.k-a.d)>=0||sg*(a.k-z.k)>0],['Nhịp tiếp diễn mới',resume],['Không xa vùng kích hoạt',sg*(k.c-shortLevel)<=1.5*atr]],shortLevel);
  add('breakout',score>=25&&hs>=0&&oppOK,[['Phá vùng '+breakout+' nến',sg*(k.c-level)>0&&sg*(c.at(-2).c-level)<=0],['Volume ≥1.15× MA20',vol>=1.15],['Bollinger mở rộng', (b.upper-b.lower)/b.middle>(p.upper-p.lower)/p.middle],['Không vượt vùng quá 1.5 ATR',sg*(k.c-level)<=1.5*atr]],level);
  }
  const signals=rows.filter(x=>x.ready).map(x=>({...x,status:preview?'preview':'confirmed',reference:k.c,asof:k.ct,atr})),first=signals[0];return {...out,status:first?first.status:rows.some(x=>x.watch)?'watch':'wait',side:first?.side??null,setup:first?.setup??null,rows,signals,atr,volumeRatio:vol,message:first?`${signals.length} ứng viên · ${preview?'nến đang chạy':'nến đóng'}`:'Chờ điểm kích hoạt theo chiến lược'};

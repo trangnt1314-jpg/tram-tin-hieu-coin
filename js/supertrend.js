@@ -1,0 +1,6 @@
+/* Independent implementation of standard ATR Supertrend. Not BigBeluga source. */
+(function(root){'use strict';
+function series(c,period=10,factor=3){let atr=0,upper=null,lower=null,dir=0;return c.map((k,i)=>{const prev=c[i-1],tr=Math.max(k.h-k.l,prev?Math.abs(k.h-prev.c):0,prev?Math.abs(k.l-prev.c):0);atr=i<period?atr+tr/period:(atr*(period-1)+tr)/period;if(i<period-1)return null;const mid=(k.h+k.l)/2,u=mid+factor*atr,l=mid-factor*atr;upper=upper===null||u<upper||prev.c>upper?u:upper;lower=lower===null||l>lower||prev.c<lower?l:lower;if(!dir)dir=k.c>=mid?1:-1;else if(dir===1&&k.c<lower)dir=-1;else if(dir===-1&&k.c>upper)dir=1;return {dir,line:dir===1?lower:upper,atr};});}
+function evaluate(c){const x=series(c.slice(-200)).at(-1);if(!x)return {score:null,detail:'Chưa đủ ATR'};const prior=c.slice(-21,-1),mean=prior.reduce((s,k)=>s+k.v,0)/prior.length,relativeVolume=mean>0&&Number.isFinite(c.at(-1).v)?c.at(-1).v/mean:null;return {...x,score:c.slice(-20).every(k=>k.c===c.at(-1).c)?0:x.dir*100,relativeVolume,detail:`ATR 10 × 3 · ${x.dir>0?'Tăng':'Giảm'} · RVOL ${relativeVolume?.toFixed(2)??'–'}`};}
+const api={series,evaluate};if(typeof module==='object')module.exports=api;else root.Supertrend=api;
+})(globalThis);
