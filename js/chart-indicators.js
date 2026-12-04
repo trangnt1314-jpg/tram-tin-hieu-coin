@@ -1,4 +1,4 @@
-/* Display-only causal indicators. No entry or backtest dependencies. */
+/* Causal indicators shared by the chart and Intraday Entry Engine. */
 (function(root){'use strict';
 function bollinger(c,n=20,m=2){return c.map((_,i)=>{if(i<n-1)return null;const a=c.slice(i-n+1,i+1).map(x=>x.c);if(!a.every(Number.isFinite))return null;const middle=a.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(a.reduce((s,x)=>s+(x-middle)**2,0)/n);return {middle,upper:middle+m*sd,lower:middle-m*sd};});}
 function stochRSI(c,r=14,n=14,k=3,d=3){const rs=Array(c.length).fill(null),raw=rs.slice(),ks=rs.slice(),ds=rs.slice();let gain=0,loss=0;for(let i=1;i<c.length;i++){const z=c[i].c-c[i-1].c,g=Math.max(0,z),l=Math.max(0,-z);if(i<=r){gain+=g/r;loss+=l/r;}else{gain=(gain*(r-1)+g)/r;loss=(loss*(r-1)+l)/r;}if(i>=r)rs[i]=loss===0?(gain===0?50:100):100-100/(1+gain/loss);}

@@ -3,7 +3,7 @@
 'use strict';
 const clamp=x=>Math.max(-100,Math.min(100,x));
 const config=[['structure','Market Structure',25],['regression','Linear Regression',20],['kalman','Kalman Filter',15],['roc','ROC',15],['cvd','CVD',15],['dmi','ADX/DMI',10]];
-const tfWeights={'15m':10,'1h':30,'4h':40,'1d':20};
+const tfWeights={'5m':5,'15m':10,'30m':10,'1h':25,'4h':30,'1d':20};
 const label=s=>s==null?'Chưa đủ dữ liệu':s>=60?'Tăng mạnh':s>=25?'Nghiêng tăng':s<=-60?'Giảm mạnh':s<=-25?'Nghiêng giảm':'Trung tính';
 const signScore=x=>100*Math.tanh(x);
 function closed(candles,now,preview=false){return candles.filter(c=>Number.isFinite(c.ct)&&c.t<=now&&((preview&&c.ct>=now)||(c.final!==false&&c.ct<now))&&[c.o,c.h,c.l,c.c].every(v=>Number.isFinite(v)&&v>0)&&c.h>=Math.max(c.o,c.c)&&c.l<=Math.min(c.o,c.c)).sort((a,b)=>a.t-b.t);}
