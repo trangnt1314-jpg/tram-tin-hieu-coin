@@ -21,10 +21,8 @@ Mở `index.html` bằng trình duyệt (Chrome hoặc Safari qua đường link
 | `srsi` | StochRSI + RSI 14 | Động lượng | luôn tính |
 | `div` | Phân kỳ RSI/MACD | Động lượng | bật |
 | `st` | Supertrend (ATR 10, ×3) | Xu hướng | tắt |
-| `hull` | Hull Suite (HMA 55) | Xu hướng | tắt |
 | `struct` | Cấu trúc giá BOS/CHoCH | Xu hướng | bật |
 | `fvgob` | FVG Order Blocks [BigBeluga] | Vùng cung cầu | bật |
-| `wyk` | Wyckoff (Spring, Upthrust, SOS, SOW) | Vùng cung cầu | tắt |
 | `obv` | OBV | Dòng tiền | bật |
 | `bb` | Bollinger 20·2 | Biến động | luôn tính |
 | `vol` | Volume xác nhận | (không tính nhóm) | luôn tính |

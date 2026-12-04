@@ -261,7 +261,7 @@ canvas{display:block;width:100%;height:100%}
     <div id="posList"></div>
   </section>
 
-  <p class="foot">Công cụ hỗ trợ phân tích, không phải lời khuyên đầu tư. Dự báo gom từ MACD, StochRSI, phân kỳ RSI/MACD, FVG Order Blocks, OBV, Bollinger, cấu trúc giá (BOS/CHoCH), volume, và Supertrend, Hull, Wyckoff khi bạn bật; đây là kịch bản ước tính cho các nến sắp tới, chưa xảy ra. Khi bật nút “Gom nhóm chỉ báo”, các chỉ báo cùng nhóm (Động lượng, Xu hướng, Vùng cung cầu) chỉ được tính một lần, vì chúng thường đo cùng một thứ. Tín hiệu chỉ là xác suất, không có chỉ báo nào dự báo chắc chắn. Backtest giả định khớp lệnh tại giá đóng cửa nến tín hiệu, phí giả định theo từng thị trường (coin 0,1% mỗi chiều, cổ phiếu 0,05%, Bybit TradFi 0,06%, forex 0,03%), nếu cùng một nến chạm cả cắt lỗ và chốt lời thì tính là thua.</p>
+  <p class="foot">Công cụ hỗ trợ phân tích, không phải lời khuyên đầu tư. Dự báo gom từ MACD, StochRSI, phân kỳ RSI/MACD, FVG Order Blocks, OBV, Bollinger, cấu trúc giá (BOS/CHoCH), volume, và Supertrend khi bạn bật; đây là kịch bản ước tính cho các nến sắp tới, chưa xảy ra. Khi bật nút “Gom nhóm chỉ báo”, các chỉ báo cùng nhóm (Động lượng, Xu hướng, Vùng cung cầu) chỉ được tính một lần, vì chúng thường đo cùng một thứ. Tín hiệu chỉ là xác suất, không có chỉ báo nào dự báo chắc chắn. Backtest giả định khớp lệnh tại giá đóng cửa nến tín hiệu, phí giả định theo từng thị trường (coin 0,1% mỗi chiều, cổ phiếu 0,05%, Bybit TradFi 0,06%, forex 0,03%), nếu cùng một nến chạm cả cắt lỗ và chốt lời thì tính là thua.</p>
 </main>
 
 <script>
@@ -374,7 +374,7 @@ function atrRma(h, l, c, n) {
      signalAt(ctx, i, add)   tín hiệu tại từng nến i
      vote(ctx, i, vote)      phiếu cho phần "Dự báo" (vote(type, giá_trị, lý_do))
      scoreAdjust(ctx,i,side) cộng/trừ điểm (EMA xu hướng dùng cái này)
-     result(ctx, res)        thêm trường vào kết quả analyze (regime, wyckoff, structure ...)
+     result(ctx, res)        thêm trường vào kết quả analyze (regime, structure ...)
      draw(R)                 vẽ lên biểu đồ giá, drawWhere: 'under' (dưới nến) hoặc 'over' (trên nến)
      pane(R, P)              vẽ khung chỉ báo phía dưới (MACD, KDJ, StochRSI)
    Thuộc tính:
@@ -383,7 +383,7 @@ function atrRma(h, l, c, n) {
                                vì các chỉ báo cùng nhóm thường đo cùng một thứ nên không được coi là độc lập
      layer {key,label,on,order}   nút bật/tắt lớp vẽ trên chart
      toggle{key,label,on,order}   nút "Bổ trợ" (bật/tắt tính vào điểm)
-     trendFollow: true        chỉ báo chạy theo xu hướng (Supertrend, Hull, Cấu trúc giá): bị bỏ qua khi bật nút "Lọc đi ngang" và thị trường đi ngang
+     trendFollow: true        chỉ báo chạy theo xu hướng (Supertrend, Cấu trúc giá): bị bỏ qua khi bật nút "Lọc đi ngang" và thị trường đi ngang
      order {calc,prepare,all,bar,vote,adjust,result,under,over,pane}
                               số nhỏ chạy / vẽ trước; chỉ ảnh hưởng thứ tự hiển thị và thứ tự vẽ chồng
    ====================================================================== */
@@ -420,7 +420,7 @@ const Indicators = (function () {
 <script>
 /* ======================================================================
    Nút "Gom nhóm chỉ báo" (bật / tắt cách chấm điểm)
-   Bật: các chỉ báo cùng nhóm (Động lượng: MACD, StochRSI, phân kỳ; Xu hướng: Supertrend, Hull, Cấu trúc giá; Vùng cung cầu: FVG-OB, Wyckoff)
+   Bật: các chỉ báo cùng nhóm (Động lượng: MACD, StochRSI, phân kỳ; Xu hướng: Supertrend, Cấu trúc giá; Vùng cung cầu: FVG-OB)
    chỉ được tính 1 lần (lấy cái mạnh nhất), và điều kiện "từ 2 chỉ báo độc lập" đếm theo số NHÓM khác nhau, không đếm theo số chỉ báo.
    Tắt: cách cũ, mỗi chỉ báo cộng điểm riêng. Dùng để so sánh kết quả hai cách.
    Không có hook nào; engine (analyze) đọc FT.grp.
@@ -825,104 +825,6 @@ function calcInd(o, h, l, c, v) {
 </script>
 <script>
 /* ======================================================================
-   Hull Suite (port từ Pine "Hull Suite by InSilico", mặc định HMA 55 trên giá đóng cửa)
-   Cung cấp: ind.hull (đường Hull). Dải Hull = đường Hull hiện tại và đường Hull 2 nến trước.
-   Tín hiệu: Hull quay lên (cắt lên đường Hull 2 nến trước) = mua, quay xuống = bán (đúng 2 cảnh báo của Pine).
-   Phiếu Dự báo: +1 khi Hull cao hơn Hull 2 nến trước, -1 khi thấp hơn.
-   Lưu ý: Pine chia độ dài cho 2 / 3 rồi cắt bỏ phần lẻ khi đưa vào wma (55/2 = 27), bản này làm tương tự (Math.floor).
-   ====================================================================== */
-'use strict';
-(function () {
-  const MODE = 'Hma';        // Pine: Hull Variation: 'Hma' | 'Thma' | 'Ehma'
-  const LENGTH = 55;         // Pine: Length (180-200 cho hỗ trợ/kháng cự trôi, 55 cho điểm vào theo sóng)
-  const LENGTH_MULT = 1.0;   // Pine: Length multiplier
-  const SIGNAL_PTS = 1.0;    // điểm cho tín hiệu Hull đổi hướng
-
-  const hex2rgba = (hex, a) => {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
-  };
-
-  // wma kiểu Pine: trọng số 1..len (nến mới nhất nặng nhất), NaN nếu chưa đủ dữ liệu hoặc trong cửa sổ có NaN
-  function wma(src, len) {
-    const n = src.length, o = NaNs(n), den = len * (len + 1) / 2;
-    for (let i = len - 1; i < n; i++) {
-      let s = 0, ok = true;
-      for (let k = 0; k < len; k++) { const v = src[i - k]; if (!isFinite(v)) { ok = false; break; } s += v * (len - k); }
-      if (ok) o[i] = s / den;
-    }
-    return o;
-  }
-  // ema kiểu Pine: khởi tạo bằng SMA của len giá trị đầu
-  function emaP(src, len) {
-    const n = src.length, o = NaNs(n), al = 2 / (len + 1);
-    let first = -1;
-    for (let i = 0; i + len <= n; i++) { let ok = true, s = 0; for (let k = 0; k < len; k++) { if (!isFinite(src[i + k])) { ok = false; break; } s += src[i + k]; } if (ok) { first = i + len - 1; o[first] = s / len; break; } }
-    if (first < 0) return o;
-    for (let i = first + 1; i < n; i++) o[i] = isFinite(src[i]) ? al * src[i] + (1 - al) * o[i - 1] : NaN;
-    return o;
-  }
-  const comb = (a, b, f) => a.map((v, i) => f(v, b[i]));
-  const HMA = (src, L) => wma(comb(wma(src, Math.floor(L / 2)), wma(src, L), (a, b) => 2 * a - b), Math.round(Math.sqrt(L)));
-  const EHMA = (src, L) => emaP(comb(emaP(src, Math.floor(L / 2)), emaP(src, L), (a, b) => 2 * a - b), Math.round(Math.sqrt(L)));
-  const THMA = (src, L) => {
-    const w1 = wma(src, Math.floor(L / 3)), w2 = wma(src, Math.floor(L / 2)), w3 = wma(src, L);
-    return wma(w1.map((v, i) => v * 3 - w2[i] - w3[i]), L);
-  };
-  const hullOf = (src, len) => MODE === 'Ehma' ? EHMA(src, len) : MODE === 'Thma' ? THMA(src, Math.floor(len / 2)) : HMA(src, len);
-
-  Indicators.register({
-    id: 'hull', label: 'Hull Suite', maxVote: 1, group: 'trend', trendFollow: true,
-    order: { calc: 90, bar: 90, vote: 130, over: 16 },
-    layer: { key: 'hull', label: 'Hull Suite', on: 1, order: 64 },
-    toggle: { key: 'hull', label: 'Hull Suite', on: 0, order: 60 },
-    drawWhere: 'over',
-
-    calc({ c }) { return { hull: hullOf(c, Math.floor(LENGTH * LENGTH_MULT)) }; },
-
-    signalAt(ctx, i, add) {
-      const { ind, FT } = ctx;
-      if (!FT.hull || i < 3) return;
-      const H = ind.hull, a = H[i], b = H[i - 2], pa = H[i - 1], pb = H[i - 3];
-      if (![a, b, pa, pb].every(isFinite)) return;
-      if (a > b && pa <= pb) add(i, 'buy', 'hull', SIGNAL_PTS, `Hull Suite (${MODE} ${LENGTH}): đường Hull quay lên, vượt đường Hull 2 nến trước (${fmt(b)}): xu hướng ngắn hạn chuyển sang tăng`);
-      else if (b > a && pb <= pa) add(i, 'sell', 'hull', SIGNAL_PTS, `Hull Suite (${MODE} ${LENGTH}): đường Hull quay xuống, thủng đường Hull 2 nến trước (${fmt(b)}): xu hướng ngắn hạn chuyển sang giảm`);
-    },
-
-    vote(ctx, i, vote) {
-      const { ind, FT } = ctx;
-      if (!FT.hull || i < 2) return;
-      const a = ind.hull[i], b = ind.hull[i - 2];
-      if (isFinite(a) && isFinite(b) && a !== b) vote('hull', a > b ? 1 : -1, `Hull Suite đang hướng ${a > b ? 'lên' : 'xuống'}`);
-    },
-
-    draw(R) {
-      const { g, x, py, i0, i1, ind, S, COL } = R;
-      if (!S.L.hull) return;
-      const H = ind.hull, a = Math.max(i0, 3), b = i1;
-      g.save();
-      g.setLineDash([]); g.lineWidth = 1.5;
-      for (let i = a; i <= b; i++) {
-        if (![H[i], H[i - 1], H[i - 2], H[i - 3]].every(isFinite)) continue;
-        const col = H[i] > H[i - 2] ? COL.buy : COL.sell;
-        // dải giữa Hull và Hull 2 nến trước
-        g.fillStyle = hex2rgba(col, 0.20);
-        g.beginPath();
-        g.moveTo(x(i - 1), py(H[i - 1])); g.lineTo(x(i), py(H[i]));
-        g.lineTo(x(i), py(H[i - 2])); g.lineTo(x(i - 1), py(H[i - 3]));
-        g.closePath(); g.fill();
-        // hai đường biên
-        g.strokeStyle = hex2rgba(col, 0.85);
-        g.beginPath(); g.moveTo(x(i - 1), py(H[i - 1])); g.lineTo(x(i), py(H[i])); g.stroke();
-        g.beginPath(); g.moveTo(x(i - 1), py(H[i - 3])); g.lineTo(x(i), py(H[i - 2])); g.stroke();
-      }
-      g.restore();
-    }
-  });
-})();
-</script>
-<script>
-/* ======================================================================
    MACD (12, 26, 9)
    Cung cấp: ind.macd, ind.sig, ind.hist (app và DiaCheck khác đọc các trường này).
    Tín hiệu: MACD cắt đường tín hiệu. Phiếu dự báo: dấu và chiều của histogram.
@@ -1041,7 +943,7 @@ function calcInd(o, h, l, c, v) {
    Cung cấp: ind.adx, ind.pdi, ind.mdi và A.regime { adx, state, dir, label }.
    Không bỏ phiếu, không tạo tín hiệu. state: 'trend' (ADX ≥ 25), 'range' (ADX < 20), 'mid' (ở giữa).
    Nút "Lọc đi ngang" (mặc định tắt): khi bật và ADX < 20 thì bỏ qua phiếu / tín hiệu của nhóm chạy theo xu hướng
-   (Supertrend, Hull, Cấu trúc giá), vì nhóm này hay báo giả khi giá đi ngang. Xem js/engine/analyze.js.
+   (Supertrend, Cấu trúc giá), vì nhóm này hay báo giả khi giá đi ngang. Xem js/engine/analyze.js.
    ====================================================================== */
 'use strict';
 (function () {
@@ -1381,143 +1283,6 @@ function calcInd(o, h, l, c, v) {
 </script>
 <script>
 /* ======================================================================
-   Wyckoff (nhận diện ước lượng bằng quy tắc, không phải đọc tay)
-   Cách nhận diện (chỉ dùng nến đã đóng, không nhìn trước tương lai):
-   - Vùng đi ngang: 48 nến gần nhất có biên độ ≤ 7 ATR và giá đóng cửa đầu / cuối chênh ≤ 2,5 ATR.
-   - Loại vùng theo nhịp đi trước (40 nến trước vùng): đi trước là giảm ≥ 4 ATR → Tích lũy (acc); là tăng ≥ 4 ATR → Phân phối (dist);
-     còn lại → Đi ngang chưa rõ (rng).
-   - Sau vùng: giá đóng cửa vượt đỉnh vùng → Tăng giá (up); thủng đáy vùng → Giảm giá (down). Không có vùng thì xét giá đổi ≥ 4 ATR trong 20 nến.
-   Sự kiện: Spring (quét thủng đáy vùng rồi đóng cửa lại trên đáy), Upthrust (quét vượt đỉnh vùng rồi đóng cửa lại dưới đỉnh),
-     SOS (đóng cửa vượt đỉnh vùng, volume > 1,3 lần trung bình), SOW (đóng cửa thủng đáy vùng, volume > 1,3 lần trung bình).
-   Cung cấp: ind.wPh (giai đoạn từng nến), ind.wEv (sự kiện từng nến), A.wyckoff { phase, label, desc, range, recent, ranges, evList }.
-   Nhãn giai đoạn LUÔN hiện. Nút "Wyckoff" (mặc định tắt) quyết định có tính sự kiện + giai đoạn vào điểm / Dự báo hay không:
-   hãy bật rồi chạy "Bảng so sánh chỉ báo" xem có ích không trước khi để bật.
-   Giới hạn: đây là heuristic. Wyckoff thật cần đọc ngữ cảnh volume từng sóng, máy chỉ xấp xỉ được và thường nhận ra khi giai đoạn đã đi được một đoạn.
-   ====================================================================== */
-'use strict';
-(function () {
-  const W = 48, PRE = 40, RANGE_ATR = 7, DRIFT_ATR = 2.5, EV_GAP = 10, PRE_ATR = 4, TREND_ATR = 4, BREAK_MEM = 50;
-  const PTS_EVENT = 1.3, PTS_SOS = 1.0, VOL_X = 1.3;
-
-  const INFO = {
-    acc: ['Tích lũy (Accumulation)', 'Đi ngang sau một nhịp giảm: có thể người mua lớn đang gom. Tín hiệu đáng chú ý là Spring (quét đáy rồi bật lại) hoặc SOS (vượt đỉnh vùng kèm volume). Chưa phá đỉnh vùng thì chưa nên coi là tăng.'],
-    dist: ['Phân phối (Distribution)', 'Đi ngang sau một nhịp tăng: có thể người bán lớn đang xả. Tín hiệu đáng chú ý là Upthrust (quét đỉnh rồi rớt lại) hoặc SOW (thủng đáy vùng kèm volume). Chưa thủng đáy vùng thì chưa nên coi là giảm.'],
-    rng: ['Đi ngang chưa rõ', 'Giá đi ngang nhưng trước đó không có nhịp tăng hay giảm rõ nên chưa biết là tích lũy hay phân phối. Hướng thoát vùng mới cho biết.'],
-    up: ['Tăng giá (Markup)', 'Giá đã vượt khỏi vùng đi ngang lên trên hoặc đang trong nhịp tăng rõ. Pha thuận lợi cho lệnh mua theo xu hướng; rủi ro là mua đuổi ở đoạn đã chạy xa.'],
-    down: ['Giảm giá (Markdown)', 'Giá đã thủng khỏi vùng đi ngang xuống dưới hoặc đang trong nhịp giảm rõ. Pha bất lợi cho lệnh mua; rủi ro với lệnh bán là đuổi ở đoạn đã chạy xa.'],
-    '': ['Chưa xác định', 'Chưa có vùng đi ngang rõ hoặc nhịp xu hướng rõ nên chưa gán giai đoạn.']
-  };
-  const EV_NAME = { spring: 'Spring', upthrust: 'Upthrust', sos: 'SOS', sow: 'SOW' };
-  const EV_TXT = {
-    spring: 'Spring: giá quét thủng đáy vùng đi ngang rồi đóng cửa lại phía trên, bẫy người bán, dấu hiệu gom hàng',
-    upthrust: 'Upthrust: giá quét vượt đỉnh vùng đi ngang rồi đóng cửa lại phía dưới, bẫy người mua, dấu hiệu xả hàng',
-    sos: 'SOS (Sign of Strength): giá đóng cửa vượt đỉnh vùng đi ngang kèm volume lớn',
-    sow: 'SOW (Sign of Weakness): giá đóng cửa thủng đáy vùng đi ngang kèm volume lớn'
-  };
-
-  Indicators.register({
-    id: 'wyk', label: 'Wyckoff', maxVote: 1, group: 'zone',
-    order: { prepare: 60, bar: 90, vote: 160, result: 60 },
-    toggle: { key: 'wyk', label: 'Wyckoff', on: 0, order: 80 },
-    layer: { key: 'wyk', label: 'Wyckoff', on: 1, order: 75 },
-
-    prepare(ctx) {
-      const { o, h, l, c, v, n, ind } = ctx, atr = ind.atr, vs = ind.volSma;
-      const phase = new Array(n).fill(''), ev = new Array(n).fill(null), ranges = [], evList = [];
-      let last = null;
-      const lastEv = {};   // mỗi loại sự kiện cách nhau ít nhất EV_GAP nến
-      for (let i = W + PRE; i < n; i++) {
-        const a = atr[i];
-        if (!isN(a) || a <= 0) continue;
-        let hiR = -Infinity, loR = Infinity;
-        for (let k = i - W; k < i; k++) { if (h[k] > hiR) hiR = h[k]; if (l[k] < loR) loR = l[k]; }
-        const inR = (hiR - loR) / a <= RANGE_ATR && Math.abs(c[i - 1] - c[i - W]) / a <= DRIFT_ATR;
-        if (inR) {
-          if (last && i - last.end <= 2) { last.hi = hiR; last.lo = loR; last.end = i; }
-          else {
-            const pm = (c[i - W] - c[i - W - PRE]) / a;
-            last = { hi: hiR, lo: loR, a: i - W, end: i, type: pm <= -PRE_ATR ? 'acc' : pm >= PRE_ATR ? 'dist' : 'rng' };
-            ranges.push(last);
-          }
-          phase[i] = last.type;
-        } else if (last && i - last.end <= BREAK_MEM) {
-          phase[i] = c[i] > last.hi ? 'up' : c[i] < last.lo ? 'down' : last.type;
-        } else {
-          const mv = (c[i] - c[i - 20]) / a;
-          phase[i] = mv >= TREND_ATR ? 'up' : mv <= -TREND_ATR ? 'down' : '';
-        }
-        if (last && i - last.end <= 3) {
-          const R = last, vOk = isN(vs[i]) && v[i] > VOL_X * vs[i];
-          let e = null;
-          if (l[i] < R.lo - 0.05 * a && c[i] > R.lo && R.type !== 'dist') e = 'spring';
-          else if (h[i] > R.hi + 0.05 * a && c[i] < R.hi && R.type !== 'acc') e = 'upthrust';
-          else if (c[i] > R.hi && c[i - 1] <= R.hi && vOk && R.type !== 'dist') e = 'sos';
-          else if (c[i] < R.lo && c[i - 1] >= R.lo && vOk && R.type !== 'acc') e = 'sow';
-          if (e && i - (lastEv[e] ?? -99) >= EV_GAP) {
-            lastEv[e] = i;
-            const buy = e === 'spring' || e === 'sos';
-            ev[i] = { i, kind: e, side: buy ? 'buy' : 'sell', lvl: (e === 'spring' || e === 'sow') ? R.lo : R.hi };
-            evList.push(ev[i]);
-          }
-        }
-      }
-      ind.wPh = phase; ind.wEv = ev; ind.wRanges = ranges; ind.wEvList = evList;
-    },
-
-    signalAt(ctx, i, add) {
-      const { ind, FT } = ctx;
-      if (!FT.wyk) return;
-      const e = ind.wEv[i];
-      if (e) add(i, e.side, 'wyk', (e.kind === 'sos' || e.kind === 'sow') ? PTS_SOS : PTS_EVENT, EV_TXT[e.kind]);
-    },
-
-    vote(ctx, i, vote) {
-      const { ind, FT } = ctx;
-      if (!FT.wyk) return;
-      const ph = ind.wPh[i], m = { up: 1, down: -1, acc: 0.5, dist: -0.5 }[ph];
-      if (m) vote('wyk', m, 'Wyckoff: ' + INFO[ph][0]);
-    },
-
-    result(ctx, res) {
-      const { ind, n } = ctx, ph = ind.wPh[n - 1] || '';
-      const lr = ind.wRanges.length ? ind.wRanges[ind.wRanges.length - 1] : null;
-      res.wyckoff = {
-        phase: ph, label: INFO[ph][0], desc: INFO[ph][1],
-        range: lr && n - 1 - lr.end <= 60 ? { hi: lr.hi, lo: lr.lo, type: lr.type, a: lr.a, end: lr.end } : null,
-        recent: ind.wEvList.filter(e => e.i >= n - 12).map(e => Object.assign({ name: EV_NAME[e.kind] }, e)),
-        ranges: ind.wRanges.slice(-4), evList: ind.wEvList.slice(-30)
-      };
-    },
-
-    draw(R) {
-      const { g, x, py, i0, i1, plotW, priceH, A, S } = R;
-      if (!S.L.wyk || !A.wyckoff) return;
-      const w = A.wyckoff, n = A.n;
-      g.save(); g.beginPath(); g.rect(0, 0, plotW, priceH); g.clip();
-      g.font = '10px "Be Vietnam Pro",system-ui,sans-serif';
-      const COLR = { acc: '20,190,148', dist: '194,25,25', rng: '120,130,140' };
-      for (const r of w.ranges) {
-        if (r.end < i0 || r.a > i1) continue;
-        const live = r.end >= n - 3, xa = x(Math.max(r.a, i0)), xb = live ? plotW : x(Math.min(r.end, i1)), ya = py(r.hi), yb = py(r.lo);
-        const rgb = COLR[r.type] || COLR.rng;
-        g.fillStyle = `rgba(${rgb},0.08)`; g.fillRect(xa, ya, Math.max(2, xb - xa), Math.max(2, yb - ya));
-        g.strokeStyle = `rgba(${rgb},0.8)`; g.lineWidth = 1; g.setLineDash([5, 3]); g.strokeRect(xa, ya, Math.max(2, xb - xa), Math.max(2, yb - ya)); g.setLineDash([]);
-        g.fillStyle = `rgb(${rgb})`; g.textAlign = 'left'; g.fillText(INFO[r.type][0].split(' (')[0], xa + 3, ya + 11);
-      }
-      g.textAlign = 'center';
-      for (const e of w.evList) {
-        if (e.i < i0 || e.i > i1) continue;
-        const buy = e.side === 'buy', y = py(e.lvl);
-        g.fillStyle = buy ? '#14be94' : '#c21919';
-        g.fillText(EV_NAME[e.kind], x(e.i), buy ? y + 13 : y - 6);
-      }
-      g.restore();
-    }
-  });
-})();
-</script>
-<script>
-/* ======================================================================
    ENGINE: backtest 1 tín hiệu và thống kê
    simulate(): khớp tại giá đóng cửa nến tín hiệu, nếu 1 nến chạm cả SL và TP thì tính thua. calcStats(): winrate, kỳ vọng, PF, drawdown.
    ====================================================================== */
@@ -1593,14 +1358,14 @@ function analyze(C, opts) {
   // Quét cả chuỗi (phân kỳ, FVG-OB)
   for (const p of Indicators.hooks('signalAll')) p.signalAll(ctx, add);
 
-  // Quét từng nến (MACD, StochRSI, Bollinger, Cấu trúc giá, Wyckoff, OBV, Supertrend, Hull, Volume)
+  // Quét từng nến (MACD, StochRSI, Bollinger, Cấu trúc giá, OBV, Supertrend, Volume)
   const START = 40;
   const barHooks = Indicators.hooks('signalAt');
   for (let i = START; i < n; i++) {
     for (const p of barHooks) p.signalAt(ctx, i, add);
   }
 
-  // Nút "Lọc đi ngang": khi ADX < 20, bỏ phiếu / tín hiệu của nhóm chạy theo xu hướng (Supertrend, Hull, Cấu trúc giá)
+  // Nút "Lọc đi ngang": khi ADX < 20, bỏ phiếu / tín hiệu của nhóm chạy theo xu hướng (Supertrend, Cấu trúc giá)
   const TREND = new Set(Indicators.trendTypes());
   const isRange = i => !!FT.reg && !!ind.adx && isN(ind.adx[i]) && ind.adx[i] < 20;
 
@@ -1696,7 +1461,7 @@ function analyze(C, opts) {
     side, ok, strong: ok && top.score >= 5, score: top.score, items: top.items,
     strength: Math.round(Math.min(100, top.score / 8 * 100)), scores: { buy: sc.buy.score, sell: sc.sell.score }
   };
-  // Kết quả riêng của từng chỉ báo (regime, wyckoff, structure ...)
+  // Kết quả riêng của từng chỉ báo (regime, structure ...)
   const res = {};
   Indicators.hooks('result').forEach(p => p.result(ctx, res));
 
@@ -2135,7 +1900,7 @@ function draw(){
     const bwid=Math.max(1,bw*0.68),yo=py(k.o),yc=py(k.c);
     g.fillRect(xc-bwid/2,Math.min(yo,yc),bwid,Math.max(1,Math.abs(yo-yc)));
   }
-  // các lớp vẽ trên nến: Supertrend, Hull, phân kỳ, Wyckoff, BOS/CHoCH (mỗi cái nằm trong file chỉ báo của nó)
+  // các lớp vẽ trên nến: Supertrend, phân kỳ, BOS/CHoCH (mỗi cái nằm trong file chỉ báo của nó)
   for(const p of Indicators.drawers('over')) p.draw(R);
   // điểm mua bán
   const sig=S.L.sig?A.signals.filter(s=>s.i>=i0&&s.i<=i1):[];
@@ -2664,8 +2429,8 @@ function renderPos(){
 }
 
 /* ---------- So sánh bật/tắt một nhóm chỉ báo: cùng dữ liệu, cùng quy tắc vào lệnh đủ 4 khung, chỉ đổi việc nhóm đó có tính điểm hay không ---------- */
-const CMP_NAME='FVG-OB + Supertrend + Hull';   // nhóm chỉ báo đem ra so sánh bật/tắt (đổi ở đây và CMP_KEYS)
-const CMP_KEYS=['fvgob','st','hull'];
+const CMP_NAME='FVG-OB + Supertrend';   // nhóm chỉ báo đem ra so sánh bật/tắt (đổi ở đây và CMP_KEYS)
+const CMP_KEYS=['fvgob','st'];
 const CMP_VARS=[['off','Tắt '+CMP_NAME,Object.fromEntries(CMP_KEYS.map(k=>[k,0]))],['on','Bật '+CMP_NAME,Object.fromEntries(CMP_KEYS.map(k=>[k,1]))]];
 async function btCmp(sym,mk,fut,prog){
   const D={},ord=mtfOf(mk),BP=MKT[mk].btPages||BT_PAGES;
@@ -2747,7 +2512,7 @@ function renderCmp(){
 /* ---------- Bảng so sánh chỉ báo: chỉ báo nào đi cùng chiều lệnh thì lệnh thắng nhiều hơn? ----------
    Chạy đúng quy tắc vào lệnh đa khung của backtest (đủ 4 khung), trên 6 coin lớn. Với mỗi lệnh, ghi lại từng chỉ báo nghiêng về đâu
    (trung bình có trọng số 4 khung: 15m 10%, 1h 20%, 4h 30%, 1 ngày 40%). Sau đó so lệnh "chỉ báo cùng chiều" với lệnh "chỉ báo ngược chiều".
-   Phiếu của chỉ báo đang tắt (Supertrend, Hull, Wyckoff...) vẫn được đọc ở một lần phân tích riêng bật hết, nhưng không ảnh hưởng việc có vào lệnh hay không. */
+   Phiếu của chỉ báo đang tắt (Supertrend...) vẫn được đọc ở một lần phân tích riêng bật hết, nhưng không ảnh hưởng việc có vào lệnh hay không. */
 const IND_W={'15m':0.1,'1h':0.2,'4h':0.3,'1d':0.4};
 async function btInd(sym,mk,fut,prog){
   const D={},ord=mtfOf(mk),BP=MKT[mk].btPages||BT_PAGES;
@@ -3012,15 +2777,9 @@ function srClick(e){
 function regShort(A){const r=A.regime;if(!r) return '—';return r.state==='trend'?'Xu hướng '+(r.dir==='buy'?'tăng':'giảm'):r.state==='range'?'Đi ngang':'Chuyển tiếp';}
 function strShort(A){const t=A.structure&&A.structure.trend;return t>0?'Tăng (đỉnh đáy nâng)':t<0?'Giảm (đỉnh đáy hạ)':'Chưa rõ';}
 function ctxNote(A){
-  const rg=A.regime,w=A.wyckoff,st=A.structure,n=A.n,age=i=>{const k=n-1-i;return k<=0?'nến vừa đóng':k+' nến trước';};
+  const rg=A.regime,st=A.structure,n=A.n,age=i=>{const k=n-1-i;return k<=0?'nến vừa đóng':k+' nến trước';};
   let h='<p class="note"><b>Bối cảnh khung này</b> (chỉ để xem, không phải điểm vào lệnh)<br>';
-  h+=`<b>Thị trường:</b> ${rg?rg.label:'chưa đủ dữ liệu'}.${rg&&rg.state==='range'?' Khi đi ngang, các chỉ báo chạy theo xu hướng (Supertrend, Hull, cấu trúc giá) hay báo giả; bật nút "Lọc đi ngang" để app bỏ qua nhóm này lúc đó.':''}<br>`;
-  if(w){
-    h+=`<b>Wyckoff:</b> ${w.label}. ${w.desc}`;
-    if(w.range&&(w.phase==='acc'||w.phase==='dist'||w.phase==='rng')) h+=` Vùng đi ngang ${fmt(w.range.lo)} đến ${fmt(w.range.hi)}.`;
-    if(w.recent.length) h+=' Sự kiện gần đây: '+w.recent.map(e=>`${e.name} (${age(e.i)})`).join(', ')+'.';
-    h+=` <span class="mut">Nhận diện bằng quy tắc nên chỉ là ước lượng; ${S.ft.wyk?'đang tính vào điểm.':'chưa tính vào điểm (bật nút Wyckoff nếu muốn).'}</span><br>`;
-  }
+  h+=`<b>Thị trường:</b> ${rg?rg.label:'chưa đủ dữ liệu'}.${rg&&rg.state==='range'?' Khi đi ngang, các chỉ báo chạy theo xu hướng (Supertrend, cấu trúc giá) hay báo giả; bật nút "Lọc đi ngang" để app bỏ qua nhóm này lúc đó.':''}<br>`;
   if(st){
     h+=`<b>Cấu trúc giá:</b> ${st.trend>0?'xu hướng tăng (đỉnh đáy nâng dần)':st.trend<0?'xu hướng giảm (đỉnh đáy hạ dần)':'chưa rõ xu hướng'}`;
     if(st.last) h+=`, lần phá gần nhất: ${st.last.kind} ${st.last.dir>0?'lên':'xuống'} qua ${fmt(st.last.lvl)} (${age(st.last.i)}).`;
@@ -3045,7 +2804,7 @@ async function renderMTF(){
     return `<tr><td>${tf}</td><td class="mut">${MTF_ROLE[tf]}</td><td><span class="pill ${r.dir==='buy'?'buy':r.dir==='sell'?'sell':'wait'}">${dirTxt(r.dir)}</span></td><td class="r">${r.pct}/100 ${mark}</td></tr>`;
   }).join('');
   const ctxRows=ord.map(tf=>{const A=R[tf].ent.A;
-    return `<tr><td>${tf}</td><td>${regShort(A)}</td><td>${A.wyckoff?A.wyckoff.label.split(' (')[0]:'—'}</td><td>${strShort(A)}</td></tr>`;
+    return `<tr><td>${tf}</td><td>${regShort(A)}</td><td>${strShort(A)}</td></tr>`;
   }).join('');
   const isReady=rdy(v);
   let anchor=null;
@@ -3060,7 +2819,7 @@ async function renderMTF(){
     <div id="mtfValid"></div>
     <table>${rows}</table>
     <p style="margin:12px 0 2px;font-size:14px"><b>Bối cảnh theo từng khung</b></p>
-    <div class="sc"><table style="font-size:13px"><tr class="mut"><td>Khung</td><td>Thị trường</td><td>Wyckoff</td><td>Cấu trúc giá</td></tr>${ctxRows}</table></div>
+    <div class="sc"><table style="font-size:13px"><tr class="mut"><td>Khung</td><td>Thị trường</td><td>Cấu trúc giá</td></tr>${ctxRows}</table></div>
     <p class="note">Chỉ để tham khảo, không tính vào kết luận. "Đi ngang" nghĩa là ADX dưới 20: lúc đó tín hiệu theo xu hướng kém tin cậy hơn.</p>
     <p class="note">Quy tắc: 1 ngày và 4h quyết định hướng, 1h xác nhận, 15m chọn điểm vào. Điểm vào là giá đóng nến 15m đầu tiên đủ điều kiện, giá hiện tại cho biết còn vào được hay đã trễ. Hai khung lớn ngược nhau thì luôn là CHỜ. Tính trên nến đã đóng; chỉ là xác suất, luôn đặt cắt lỗ.${FUT()?' Chế độ Futures: LONG và SHORT dùng cùng điều kiện đối xứng. Backtest chưa tính funding và rủi ro thanh lý, hãy dùng máy tính vị thế để chọn đòn bẩy.':''}${S.mkt==='bstock'?' Đây là hợp đồng vĩnh viễn TradFi của Bybit (cổ phiếu, vàng, bạc, dầu…): giá tổng hợp, giao dịch 24/7, có phí funding, có thể lệch giá thật ngoài giờ giao dịch của thị trường gốc. Với dầu thô, giá bám hợp đồng tương lai nên có thể có bước nhảy khi chuyển kỳ hạn. Nếu dùng đòn bẩy, hãy tính khoảng cách tới giá thanh lý trước khi đặt cắt lỗ.':''}${S.mkt==='fx'?' Đây là giá hợp đồng vĩnh viễn forex trên Bybit (tổng hợp, giao dịch 24/7, có phí funding), có thể lệch giá forex thật, nhất là cuối tuần. Hợp đồng mới ra mắt 8/9/2026 nên chưa có khung 1 ngày, kết luận dựa trên 4h, 1h và 15m. Đòn bẩy cao dễ chạm giá thanh lý, hãy tính trước khoảng cách này.':''}${S.mkt==='stock'?' Đây là giá hợp đồng vĩnh viễn trên Binance Futures: giao dịch 24/7, có phí funding mỗi 8 giờ và có thể lệch giá cổ phiếu thật ngoài giờ Mỹ. Nếu dùng đòn bẩy, hãy tính khoảng cách tới giá thanh lý trước khi đặt cắt lỗ.':''}${demo?' Đang dùng dữ liệu mô phỏng nên kết luận này chưa có giá trị.':''}</p>
     <button class="go" id="mtfBtBtn" style="width:100%;margin-top:10px">${S.mtfBt&&!S.mtfBt.err?'Chạy lại backtest đa khung':'Chạy backtest đa khung (6 coin lớn, ~4 tháng)'}</button>
@@ -3626,7 +3385,7 @@ function tap(px,py_){
 
 function init(){
   posLoad();
-  try{const f=JSON.parse(localStorage.getItem('ft')||'null');if(f) Object.assign(S.ft,f);}catch(e){}
+  try{const f=JSON.parse(localStorage.getItem('ft')||'null');if(f && typeof f==='object'){for(const k of Object.keys(S.ft)) if(Object.prototype.hasOwnProperty.call(f,k)) S.ft[k]=f[k];localStorage.setItem('ft',JSON.stringify(S.ft));}}catch(e){}
   try{const q=JSON.parse(localStorage.getItem('rr')||'null');if(q){if(RRT.includes(q.rrT)) S.rrT=q.rrT;if(RRM.includes(q.minRR)) S.minRR=q.minRR;}}catch(e){}
   globalThis.__ft=S.ft;globalThis.__rrT=S.rrT;globalThis.__minRR=S.minRR;
   tfButtons($('tfChart'));tfButtons($('tfScan'));buildLayers();buildFt();buildSet();bindChart();

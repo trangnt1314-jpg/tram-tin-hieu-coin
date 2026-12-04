@@ -9,9 +9,9 @@
  * Biến môi trường: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (không bắt buộc, thiếu thì chỉ ghi dữ liệu).
  * Chế độ: trong config.json đặt "mode": "futures" để bot báo cả LONG và SHORT.
  *          Bỏ trống hoặc "spot" thì giữ như cũ, chỉ báo điểm MUA.
- * Bộ lọc bổ trợ (nút "Bổ trợ" trong app: phân kỳ RSI/MACD, FVG-OB, OBV, Cấu trúc giá...) mặc định giống app; chỉnh từng cái bằng "filters" trong config.json, ví dụ {"obv":0,"st":1,"hull":1,"wyk":1,"reg":1,"grp":0} (grp = gom nhóm chỉ báo, mặc định bật; đặt 0 để về cách chấm điểm cũ).
+ * Bộ lọc bổ trợ (nút "Bổ trợ" trong app: phân kỳ RSI/MACD, FVG-OB, OBV, Cấu trúc giá...) mặc định giống app; chỉnh từng cái bằng "filters" trong config.json, ví dụ {"obv":0,"st":1,"reg":1,"grp":0} (grp = gom nhóm chỉ báo, mặc định bật; đặt 0 để về cách chấm điểm cũ).
  * Cảnh báo tương quan: khi có từ "corrMin" (mặc định 3) tín hiệu mới cùng chiều trong một lần quét, bot nhắn thêm tương quan lợi suất 1h giữa các mã đó.
- * Cảnh báo đổi hướng Supertrend / Hull: "flipAlerts": {"on": true, "tfs": ["1h","4h"], "ind": ["st","hull"], "lookback": 2}.
+ * Cảnh báo đổi hướng Supertrend: "flipAlerts": {"on": true, "tfs": ["1h","4h"], "ind": ["st"], "lookback": 2}.
  * Công cụ phân tích, không phải lời khuyên đầu tư.
  */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -116,34 +116,25 @@ async function evaluate(E, mk, sym, now, fut) {
   return { v: E.mtfVerdict(R, false, fut), R, C, A };
 }
 
-/* ---------- bối cảnh thị trường (ADX + Wyckoff) cho tin nhắn ---------- */
+/* ---------- bối cảnh thị trường (ADX) cho tin nhắn ---------- */
 function regTxt(A) {
   const r = A && A.regime; if (!r) return '';
   return r.state === 'trend' ? 'có xu hướng ' + (r.dir === 'buy' ? 'tăng' : 'giảm') : r.state === 'range' ? 'đi ngang' : 'chuyển tiếp';
 }
 function ctxLine(A, tfs) {
-  const parts = tfs.filter(tf => A[tf]).map(tf => {
-    const w = A[tf].wyckoff;
-    return `${tf} ${regTxt(A[tf]) || '–'}${w && w.phase ? ', Wyckoff ' + w.label.split(' (')[0].toLowerCase() : ''}`;
-  });
+  const parts = tfs.filter(tf => A[tf]).map(tf => `${tf} ${regTxt(A[tf]) || '–'}`);
   return parts.length ? 'Bối cảnh: ' + parts.join(' · ') : '';
 }
 
-/* ---------- cảnh báo đổi hướng Supertrend / Hull Suite ----------
+/* ---------- cảnh báo đổi hướng Supertrend ----------
    Tìm điểm đổi hướng trong `lookback` nến đã đóng gần nhất của một khung. Không phụ thuộc nút bật/tắt tính điểm. */
-const FLIP_NAME = { st: 'Supertrend', hull: 'Hull Suite' };
+const FLIP_NAME = { st: 'Supertrend' };
 function findFlips(A, which, lookback) {
   const ind = A.ind, n = A.n, out = [];
   for (let i = Math.max(4, n - lookback); i < n; i++) {
     if (which === 'st') {
       const t = ind.stTrend;
       if (t && isFinite(ind.stUp[i]) && isFinite(ind.stUp[i - 1]) && t[i] !== t[i - 1]) out.push({ i, side: t[i] === 1 ? 'buy' : 'sell' });
-    } else if (which === 'hull') {
-      const H = ind.hull; if (!H) continue;
-      const a = H[i], b = H[i - 2], pa = H[i - 1], pb = H[i - 3];
-      if (![a, b, pa, pb].every(isFinite)) continue;
-      if (a > b && pa <= pb) out.push({ i, side: 'buy' });
-      else if (b > a && pb <= pa) out.push({ i, side: 'sell' });
     }
   }
   return out;
@@ -196,16 +187,20 @@ const arrow = d => d === 'buy' ? '▲' : d === 'sell' ? '▼' : '–';
 async function main() {
   const E = loadEngine();
   const cfg = JSON.parse(fs.readFileSync(CFG, 'utf8'));
-  E.setFilters(Object.assign({}, E.defaultFilters(), cfg.filters || {}));   // bộ lọc bổ trợ giống app; tắt bằng "filters": {"st": 0, "hull": 0} trong config.json
+  const filters = E.defaultFilters();
+  for (const k of Object.keys(filters)) if (Object.prototype.hasOwnProperty.call(cfg.filters || {}, k)) filters[k] = cfg.filters[k];
+  E.setFilters(filters);   // bộ lọc bổ trợ giống app; tắt bằng "filters": {"st": 0} trong config.json
   fs.mkdirSync(DATA, { recursive: true });
   const sigFile = path.join(DATA, 'signals.json'), stFile = path.join(DATA, 'state.json');
   const log = readJSON(sigFile, { lastRun: 0, signals: [] }), state = readJSON(stFile, { v: {} });
   if (!Array.isArray(log.signals)) log.signals = [];
   if (!state.v) state.v = {};
   if (!state.flip) state.flip = {};
-  const FL = Object.assign({ on: true, tfs: ['1h', '4h'], ind: ['st', 'hull'], lookback: 2 }, cfg.flipAlerts || {});   // config.json: "flipAlerts": {"on": false} để tắt
+  const FL = Object.assign({ on: true, tfs: ['1h', '4h'], ind: ['st'], lookback: 2 }, cfg.flipAlerts || {});   // config.json: "flipAlerts": {"on": false} để tắt
+  FL.ind = Array.isArray(FL.ind) ? FL.ind.filter(k => Object.prototype.hasOwnProperty.call(FLIP_NAME, k)) : ['st'];
   const flips = [];
   const before = JSON.stringify(log.signals) + JSON.stringify(state);
+  for (const k of Object.keys(state.flip)) if (!Object.prototype.hasOwnProperty.call(FLIP_NAME, k.split('|').pop())) delete state.flip[k];
   const now = Date.now(), cool = (cfg.cooldownHours || 6) * 36e5, expire = (cfg.expireHours || 60) * 36e5;
   const msgs = [];
   const fresh = [];   // tín hiệu mới của lần quét này: dùng để cảnh báo tương quan
@@ -305,13 +300,13 @@ async function main() {
       (w.corr != null ? ` Tương quan lợi suất 1h trung bình giữa chúng khoảng ${w.corr.toFixed(2)}${hi ? ': các mã này thường chạy cùng nhau nên gần như là một cược, hãy giảm khối lượng mỗi lệnh hoặc chọn 1 đến 2 mã.' : ': khá thấp, rủi ro ít chồng lên nhau hơn.'}` : ' Chưa đủ dữ liệu để đo tương quan.'));
   }
 
-  // 2b) gộp các điểm đổi hướng Supertrend / Hull thành 1 tin
+  // 2b) gộp các điểm đổi hướng Supertrend thành 1 tin
   if (flips.length) {
     const tfRank = { '1d': 0, '4h': 1, '1h': 2, '15m': 3 };
     flips.sort((a, b) => (tfRank[a.tf] - tfRank[b.tf]) || a.sym.localeCompare(b.sym));
     const lines = flips.slice(0, 30).map(f => `${f.side === 'buy' ? '🟢 BUY ▲' : '🔴 SELL ▼'} ${baseOf(f.sym)} ${f.tf} · ${FLIP_NAME[f.w]} chuyển ${f.side === 'buy' ? 'TĂNG' : 'GIẢM'} (nến đóng ${fmtTime(f.ct)}, giá ${E.fmt(f.px)})${f.reg ? ' · thị trường ' + f.reg + (f.reg === 'đi ngang' ? ' (dễ báo giả)' : '') : ''}${f.name !== 'Coin' ? ' [' + f.name + ']' : ''}`);
     if (flips.length > 30) lines.push(`… và ${flips.length - 30} cảnh báo khác.`);
-    msgs.push(['🔔 Supertrend / Hull đổi hướng (theo nến đã đóng)'].concat(lines, ['Đây chỉ là cảnh báo của từng chỉ báo, chưa phải điểm vào lệnh. Điều kiện vào lệnh vẫn do kết luận đa khung quyết định; chỉ báo đổi hướng có thể trễ và hay cho tín hiệu giả khi thị trường đi ngang.']).join('\n'));
+    msgs.push(['🔔 Supertrend đổi hướng (theo nến đã đóng)'].concat(lines, ['Đây chỉ là cảnh báo của từng chỉ báo, chưa phải điểm vào lệnh. Điều kiện vào lệnh vẫn do kết luận đa khung quyết định; chỉ báo đổi hướng có thể trễ và hay cho tín hiệu giả khi thị trường đi ngang.']).join('\n'));
   }
 
   // 3) báo lỗi nếu không tải được gì (tối đa 12 giờ một lần)

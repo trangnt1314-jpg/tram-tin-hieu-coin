@@ -26,16 +26,8 @@
   }
  },
  "flip": {
-  "coin:BTCUSDT|1h|hull": 1794855599999,
-  "coin:SOLUSDT|1h|hull": 1795939199999,
-  "coin:BNBUSDT|4h|hull": 1796111999999,
-  "coin:BNBUSDT|1h|hull": 1795913999999,
   "coin:BNBUSDT|4h|st": 1796284799999,
-  "coin:BTCUSDT|4h|hull": 1796270399999,
-  "coin:ETHUSDT|4h|hull": 1796284799999,
   "coin:SOLUSDT|1h|st": 1795629599999,
-  "coin:SOLUSDT|4h|hull": 1796270399999,
-  "coin:ETHUSDT|1h|hull": 1796367599999,
   "coin:ETHUSDT|1h|st": 1795467599999,
   "coin:BTCUSDT|1h|st": 1795633199999,
   "coin:BTCUSDT|4h|st": 1796284799999,
