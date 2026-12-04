@@ -1,3 +1,12 @@
+# V2.5.1 – Bản vá hiển thị Triple Gate và lệnh paper
+
+- Ba Gate hiển thị riêng phía trên biểu đồ, ngay cả khi chưa có ứng viên; có nút tới cấu hình vốn và bảng đối chứng.
+- Nút Theo dõi luôn có phản hồi khi thiếu vốn, thiếu tín hiệu hoặc đã có lệnh. Không bỏ qua bất kỳ Gate nào.
+- Nút Ẩn nhật ký đã đóng chỉ ẩn lịch sử mã đang xem; vẫn giữ các kết quả để tính drawdown danh mục. Nếu không có lệnh đã đóng, hiện thông báo.
+- Các URL JS/worker dùng phiên bản 2.5.1 để hạn chế cache cũ. Triển khai toàn bộ source vào đúng thư mục GitHub Pages (không chỉ index.html).
+- Không thay đổi chiến lược, ngưỡng Gate hay thuật toán backtest. Vốn paper vẫn cần nhập lại khi tải trang.
+- Kiểm thử: 49 test JavaScript đạt; Chromium với API/worker mô phỏng kiểm tra 3 Gate, bảng đối chứng, điều hướng vốn và phản hồi hai nút. Chưa kiểm thử giao dịch LIVE hoặc triển khai GitHub thực tế.
+
 # Trạm tín hiệu — Intraday Engine V2.3 – Supertrend & Adaptive Trade Management
 
 Full source kế thừa Dark Dashboard V1.2. Nền đen, WebSocket, Trend, Reversal, Entry, Risk, Backtest, biểu đồ tương tác, lịch sử cũ và quản trị vốn thủ công. Không tự đặt lệnh; bot Telegram vẫn tạm dừng.
