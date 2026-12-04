@@ -1,3 +1,19 @@
+# Trạm tín hiệu — Trend + Reversal + Entry + Risk & Backtest V1
+
+**Bản mới nhất:** giữ nguyên WebSocket và các module 1–3; Entry V1.1 dùng Quality Gate bắt buộc. Chạy `python -m http.server 8000` ở thư mục gốc hoặc deploy GitHub Pages từ root. Giữ nguyên thư mục `js/` (Web Worker cần các file JS). Không mở HTML qua file://. Bot Telegram vẫn tạm dừng. Không tự đặt lệnh.
+
+## Quality Gate (Module 4–5)
+
+- Lấy tối đa 8.000 nến đã đóng của mã/khung đang xem bằng phân trang REST, thêm lịch sử khung lớn hơn đủ warmup 200 nến. Không dùng dữ liệu demo. WebSocket vẫn là nguồn realtime. Worker chạy backtest nền của trình duyệt, tính lại khi có nến đóng mới/đổi mã, khung, cấu hình; làm mới thủ công để thử lại nếu lỗi API.
+- Cố định cửa sổ 200 nến cho cả live lẫn backtest; điểm Trend/Reversal hiển thị riêng có thể khác vì dùng cửa sổ riêng. Bybit không dùng CVD trong Entry/Backtest vì không có lịch sử taker volume tương đương; bảng Trend/Reversal vẫn có thể dùng CVD realtime. Không thay đổi trọng số của các engine gốc.
+- Backtest đánh giá 40% cuối lịch sử theo quy tắc cố định, 60% đầu làm lịch sử/warmup, không fit hoặc tối ưu tham số. Không phải tập test độc lập hoàn toàn với các quyết định thiết kế trước đó. Dùng nến đóng và khung lớn đã đóng vào thời điểm quyết định, không nhìn trước. Khớp giả định tại mở nến kế tiếp, bỏ nếu nến kế tiếp không liên tục hoặc giá lệch quá 0.25 ATR. Một vị thế giả lập mỗi lần, giữ tối đa 20 nến. Chạm SL và TP cùng nến: giả định SL trước; SL gap khớp giá mở bất lợi, TP không được hưởng giá tốt hơn. Không đưa các giao dịch chưa đủ thời gian quan sát vào thống kê. Crypto Spot từ chối lịch sử thiếu nến; nguồn khác có thể có phiên đóng cửa hoặc khoảng trống dữ liệu không phân biệt được.
+- SL cách entry 1.5 ATR; TP tính sao cho reward/risk ròng 0.75. Chi phí: phí hai chiều theo cấu hình thị trường (Spot 0.2%, Binance Futures 0.1%, Bybit FX 0.06%, TradFi 0.12% tổng xấp xỉ); trượt giá giả định 0.05% mỗi chiều, dự phòng funding 0.01% mỗi 8h theo tối đa 20 nến (không phải funding thực tế và không phản ánh đầy đủ gap phiên). Không mô phỏng thanh khoản, tick/lot size, liquidation, khớp thực tế.
+- Chấm riêng cùng mã, khung, hướng LONG/SHORT và kiểu continuation/reversal. Gate: ≥30 lệnh đóng, win rate ≥70% (R ròng >0), mean net R >0, PF ≥1.3, RR ròng tối thiểu 0.5. Không nới điều kiện hoặc tối ưu RR để ép thắng. Hiển thị drawdown R, điểm vào/SL/TP/thoát của tối đa 100 lệnh gần nhất và marker trong phạm vi chart. Thống kê là của các ứng viên chiến lược gốc, **chưa phải** backtest riêng của chiến lược adaptive Quality Gate; chưa xác thực khả năng dự báo ngoài mẫu tiến về phía trước. Không coi win rate lịch sử là xác suất lệnh kế tiếp.
+- Chỉ xác nhận LONG/SHORT khi ứng viên nến đóng vượt gate, có WebSocket live, giá trade mới, trong 5 phút đầu nến kế tiếp và không lệch quá 0.25 ATR so với giá mở và giá đóng tín hiệu. Giá Entry là giá tham chiếu động, không phải lệnh thực. Preview chỉ hiện ứng viên. Không đạt/thiếu lịch sử/lỗi API: WAIT. Ngưỡng cao có thể khiến rất ít hoặc không có tín hiệu.
+- Kiểm thử `node --test tests/*.test.js`: 20 bài/nhóm đạt với dữ liệu giả lập; cú pháp JS đạt. Chromium bị chặn mở máy chủ local, chưa kiểm thử UI tích hợp thành công hoặc kết nối sàn thật. Chưa đo win rate thực tế. Chưa có scanner toàn thị trường và chưa tự giao dịch. Không có bảo đảm lợi nhuận.
+
+## Tài liệu phiên bản trước (lịch sử)
+
 # Trạm tín hiệu — Trend V1.1 Realtime + Reversal V1
 
 Phiên bản bổ sung Module 2 – Reversal Engine V1 trên Trend Engine V1.1 Realtime. Có điểm xu hướng và tổng hợp đa khung; chưa có chiến lược vào lệnh, dự báo xác suất, backtest chiến lược hoặc cảnh báo tự động. Bot Telegram tạm dừng; workflow chỉ chạy thủ công và không làm gì ngoài thông báo trạng thái.
@@ -72,3 +88,16 @@ Pivot cần hai nến phía sau, không gắn tín hiệu ngược về thời �
 UI hiển thị điểm xác nhận trên nến đã đóng, preview nến đang chạy chỉ khi luồng WebSocket mới, điểm và trạng thái từng khung riêng (không trộn hai hướng hoặc các khung thành xác suất). Tắt/bật từng nhóm được lưu localStorage. CVD Bybit chỉ khả dụng nếu toàn bộ nến cần thiết giữa hai pivot có taker volume đã xác thực; không nhất thiết đủ chỉ sau 20 nến. Không bổ sung overlay, lệnh tự động hay Telegram. Module 1 và Market Data Engine giữ nguyên.
 
 Kiểm thử phiên bản này: `node --test tests/*.test.js` (10 bài/nhóm pass), Chromium mô phỏng REST/WebSocket kiểm tra panel, preview, chuyển khung, bật/tắt và reconnect. Không kiểm thử sàn thật, GitHub Pages thật hay hiệu quả backtest ngoài mẫu; chưa đánh giá độ chính xác hoặc tỷ lệ thắng.
+
+## Module 3 — Entry Engine V1
+
+`js/entry.js` kết hợp kết quả của Trend và Reversal tại cùng thời điểm nến, không sửa hai engine cũ. Entry là quy tắc thử nghiệm, không phải xác suất hoặc lệnh tự động. Tín hiệu chỉ cho mã/khung đang xem. Binance Spot (`coin`) chỉ cho LONG/Mua; các nguồn phái sinh khác có thể hiển thị SHORT nhưng không xác minh quyền giao dịch tài khoản. Không dùng API key.
+
+- Tiếp diễn: điểm Trend theo hướng ≥40 và khung lớn kế tiếp ≥25; ở khung cao nhất yêu cầu Trend ≥60. Không có cảnh báo đảo chiều ngược hướng mức watch/strong. Trend cần độ phủ ≥60/100; điểm đảo chiều ngược hướng cần độ phủ ≥50/100.
+- Đảo chiều: cảnh báo Reversal cùng hướng mức strong, điểm ≥60, độ phủ ≥50; Trend hiện tại không ngược hướng quá 15 điểm, khung lớn kế tiếp không ngược quá 25 điểm; không có cảnh báo ngược hướng và đủ độ phủ.
+- Kích hoạt: đóng vượt đỉnh/đáy 10 nến trước (không bao gồm nến tín hiệu); thân đúng chiều, vị trí đóng ≥65% về phía cực trị theo chiều; volume ≥1.2 lần trung bình 20 nến trước; khoảng vượt vùng phá ≤1.5 ATR (trung bình 14 true range trước nến đánh giá). Thiếu volume thì không kích hoạt. Có bối cảnh nhưng chưa đủ điều kiện: THEO DÕI; không có bối cảnh: CHỜ.
+- Dùng Trend nến đóng của khung lớn kế tiếp cho cả preview và xác nhận. Dữ liệu nến đã đóng ở khung đánh giá và khung lớn phải mới trong tối đa một chu kỳ khung; khung cao nhất không yêu cầu khung lớn hơn. Các phiên nghỉ có thể khiến panel chờ dữ liệu. Kiểm tra liên tục nến coin theo cơ chế hiện hữu.
+- Preview chỉ xuất hiện khi nến đang chạy có WebSocket mới; volume hiện tại chưa hoàn tất và không ngoại suy. Confirmed dùng nến đã đóng; giá tham chiếu là giá đóng, không giả định khớp lệnh. Panel không lưu lịch sử tín hiệu, không tính SL/TP, không tự đặt lệnh, không gửi Telegram. Module 4 (Risk) và Module 5 (Backtest) chưa triển khai.
+- Ngưỡng khởi tạo do tác giả lựa chọn, chưa backtest hoặc hiệu chỉnh. Không có cam kết hiệu quả giao dịch.
+
+Kiểm thử: `node --test tests/*.test.js` (15/15 bài/nhóm đạt); Chromium headless với REST/WebSocket mô phỏng, kiểm tra panel Entry, preview, chuyển khung, bật/tắt chỉ báo và reconnect. Chưa thử kết nối sàn thật hoặc triển khai GitHub Pages thật. Chạy `python tools/bundle.py` nếu muốn tạo bản HTML gộp; khi dùng GitHub Pages thông thường giữ nguyên thư mục js. Giữ riêng data/ và bot/config.json của repository nếu đã có dữ liệu riêng.
