@@ -5,7 +5,7 @@ import re, os, shutil
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 html = open(os.path.join(root, 'index.html'), encoding='utf8').read()
 def inline(m):
-    js = open(os.path.join(root, m.group(1)), encoding='utf8').read()
+    js = open(os.path.join(root, m.group(1).split("?")[0]), encoding='utf8').read()
     assert '</script' not in js.lower(), 'File ' + m.group(1) + ' chứa </script'
     return '<script>\n' + js.rstrip('\n') + '\n</script>'
 out = re.sub(r'<script src="([^"]+)"></script>', inline, html)

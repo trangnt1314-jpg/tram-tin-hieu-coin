@@ -1,4 +1,4 @@
-# Trạm tín hiệu — Intraday Engine V2.0
+# Trạm tín hiệu — Intraday Engine V2.1 – Market Scanner
 
 Full source kế thừa Dark Dashboard V1.2. Nền đen, WebSocket, Trend, Reversal, Entry, Risk, Backtest, biểu đồ tương tác, lịch sử cũ và quản trị vốn thủ công. Không tự đặt lệnh; bot Telegram vẫn tạm dừng.
 
@@ -30,4 +30,11 @@ Mọi setup dùng nến đúng hướng, đóng ít nhất nửa biên độ the
 
 ## Kiểm thử và giới hạn
 
-`node --test tests/*.test.js` với Node 18+; kiểm thử engine bằng dữ liệu giả lập, không phải hiệu quả thị trường. Chromium kiểm tra UI bằng REST/WebSocket và kết quả Worker mô phỏng; chưa xác minh live exchange, GitHub Pages thật, win rate hoặc lợi nhuận thực tế. Chưa có scanner toàn thị trường, không đặt lệnh. Các ngưỡng là giả định thiết kế cần kiểm chứng thêm.
+`node --test tests/*.test.js` với Node 18+; kiểm thử engine bằng dữ liệu giả lập, không phải hiệu quả thị trường. Chromium kiểm tra UI bằng REST/WebSocket và kết quả Worker mô phỏng; chưa xác minh live exchange, GitHub Pages thật, win rate hoặc lợi nhuận thực tế. Scanner quét theo yêu cầu tối đa 100 mã trong danh sách thanh khoản của thị trường đang chọn (nếu API danh sách lỗi, dùng danh sách dự phòng và ghi rõ). Không đặt lệnh. Các ngưỡng là giả định thiết kế cần kiểm chứng thêm.
+
+## V2.1 – Coin Futures và Market Scanner
+
+- Chọn Coin Futures (Binance USDT-M perpetual) cho LONG và SHORT; Coin Spot chỉ LONG. Khung 5m/15m/30m/1h/4h/1d, nút khung luôn hiện. Phiên bản V2.1 trên header.
+- Tab Bộ lọc: chọn 10/25/50/100 mã, khung, hướng, chiến lược, trạng thái, win rate, PF, expectancy, RR và drawdown. Quét nến vừa đóng, tải tối đa 8.000 nến backtest cho mã có ứng viên. Dùng cấu hình SL/TP đang áp dụng ở tab Biểu đồ. Bộ lọc hiển thị không thay đổi Quality Gate.
+- Trạng thái LIVE lúc quét là ảnh chụp tại thời điểm kiểm tra, không phải xác nhận còn hiệu lực sau khi quét xong; bấm mã để kiểm tra lại trên biểu đồ. Mỗi mã quét tuần tự; có thể dừng. Không chạy nền 24/7. Nếu thiếu dữ liệu hoặc không đạt chuẩn, hiển thị WAIT khi chọn Tất cả mã.
+- Scanner và Futures chưa được xác minh kết nối sàn thật; không đảm bảo có SHORT hay LONG ở bất kỳ thời điểm cụ thể nào.
