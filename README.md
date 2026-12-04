@@ -1,6 +1,6 @@
-# Trạm tín hiệu — Trend Engine V1.1 Realtime
+# Trạm tín hiệu — Trend V1.1 Realtime + Reversal V1
 
-Phiên bản bổ sung Trend Engine V1.1 Realtime trên bản nền sạch. Có điểm xu hướng và tổng hợp đa khung; chưa có chiến lược vào lệnh, dự báo xác suất, backtest chiến lược hoặc cảnh báo tự động. Bot Telegram tạm dừng; workflow chỉ chạy thủ công và không làm gì ngoài thông báo trạng thái.
+Phiên bản bổ sung Module 2 – Reversal Engine V1 trên Trend Engine V1.1 Realtime. Có điểm xu hướng và tổng hợp đa khung; chưa có chiến lược vào lệnh, dự báo xác suất, backtest chiến lược hoặc cảnh báo tự động. Bot Telegram tạm dừng; workflow chỉ chạy thủ công và không làm gì ngoài thông báo trạng thái.
 
 ## Chạy local
 
@@ -54,3 +54,21 @@ Chép toàn bộ nội dung ZIP vào thư mục repo (gồm `.github`), thay th�
 - Giới hạn: mạng/sàn/địa lý và hỗ trợ mã thực tế có thể ảnh hưởng đến kết nối; tab trình duyệt có thể bị hệ điều hành treo nền. Không có backend 24/7, Telegram vẫn tạm dừng; không thay đổi logic chiến lược. Lịch sử tín hiệu cũ giữ nguyên.
 
 Tài liệu API: [Binance Spot](https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams), [Binance Futures](https://developers.binance.com/docs/derivatives/usds-margined-futures/websocket-market-streams/Connect), [Bybit Connect](https://bybit-exchange.github.io/docs/v5/ws/connect), [Bybit Kline](https://bybit-exchange.github.io/docs/v5/websocket/public/kline), [Bybit Trade](https://bybit-exchange.github.io/docs/v5/websocket/public/trade).
+
+## Module 2 — Reversal Engine V1
+
+`js/reversal.js` là module độc lập (browser/Node.js). Hai điểm bằng chứng đảo chiều tăng và giảm 0–100 được tính riêng, không cộng vào Trend Engine và không phải xác suất. Tối thiểu 60 nến hợp lệ. ATR tham chiếu là trung bình 14 true range trước nến đánh giá. Bối cảnh xu hướng trước đó: thay đổi giá đóng của 20 nến, bỏ 3 nến mới nhất, đạt ±2 ATR.
+
+| Bằng chứng | Trọng số | Quy tắc khởi tạo |
+|---|---:|---|
+| Structure break | 30 | Pivot 2+2, phá bằng giá đóng trong 4 nến gần nhất; điểm 100 × clamp(0.65 + 0.35 × khoảng phá/ATR, 0, 1) |
+| RSI divergence | 25 | RSI Wilder 14; giá tạo đáy thấp hơn/đỉnh cao hơn trong khi RSI ngược hướng; điểm chuẩn hóa theo ATR và 8 điểm RSI |
+| Momentum shift | 20 | So thay đổi giá 6 nến trước với 3 nến mới, chuẩn hóa ATR; yêu cầu đổi hướng |
+| Volume / wick rejection | 15 | Râu ≥40%, giá đóng thiên về đầu đối diện, volume so MA20 trước nến; chuẩn hóa kích thước nến theo ATR |
+| CVD divergence | 10 | Giá tạo cực trị mới nhưng tổng delta taker giữa 2 pivot ngược hướng; chuẩn hóa theo volume và ATR, không dùng volume giả |
+
+Pivot cần hai nến phía sau, không gắn tín hiệu ngược về thời điểm pivot. Phân kỳ chỉ xét 2 pivot mới nhất cách nhau 4–40 nến, pivot cuối tối đa 12 nến tuổi. Điểm mỗi hướng = tổng điểm × trọng số / tổng trọng số khả dụng theo hướng đó. Thiếu dữ liệu là null, không phải 0. Cảnh báo cần bối cảnh xu hướng ngược hướng đảo chiều, tối thiểu 50/100 trọng số khả dụng và ít nhất hai nhóm có điểm ≥25; tổng điểm ≥35 theo dõi, ≥60 cảnh báo mạnh. Không rõ xu hướng trước thì không phát cảnh báo. Đây là ngưỡng heuristic chưa tối ưu.
+
+UI hiển thị điểm xác nhận trên nến đã đóng, preview nến đang chạy chỉ khi luồng WebSocket mới, điểm và trạng thái từng khung riêng (không trộn hai hướng hoặc các khung thành xác suất). Tắt/bật từng nhóm được lưu localStorage. CVD Bybit chỉ khả dụng nếu toàn bộ nến cần thiết giữa hai pivot có taker volume đã xác thực; không nhất thiết đủ chỉ sau 20 nến. Không bổ sung overlay, lệnh tự động hay Telegram. Module 1 và Market Data Engine giữ nguyên.
+
+Kiểm thử phiên bản này: `node --test tests/*.test.js` (10 bài/nhóm pass), Chromium mô phỏng REST/WebSocket kiểm tra panel, preview, chuyển khung, bật/tắt và reconnect. Không kiểm thử sàn thật, GitHub Pages thật hay hiệu quả backtest ngoài mẫu; chưa đánh giá độ chính xác hoặc tỷ lệ thắng.
