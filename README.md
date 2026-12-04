@@ -1,3 +1,10 @@
+## V2.6.2 – Compact Strategy Ranking (UI hotfix)
+
+- Bảng xếp hạng còn 8 cột, 10 nhóm/trang, lọc LONG/SHORT, mặc định ẩn nhóm không có mẫu ở bất kỳ lớp bằng chứng nào.
+- Bấm tên chiến lược mở chi tiết, gồm cấu hình, mọi mẫu OOS, mẫu chính sách Auto, mẫu cấu hình, fold, stability và lý do Gate. Cột Gate chỉ là trạng thái Gate 1/DD lịch sử của nhóm; không phải xác nhận Triple Gate LIVE.
+- Giữ nguyên thứ tự xếp hạng, dữ liệu, thuật toán giao dịch, các ngưỡng, CSV và các bảng backtest khác của V2.6.1. Không tích hợp thay đổi thuật toán V2.7 trong bản vá này.
+- Trên điện thoại bảng cuộn ngang; phần chi tiết tự xuống dòng.
+
 # V2.6.1 – Evidence & SHORT Breakout hotfix
 
 Phát triển từ V2.6. Các mục sau thay thế những mô tả tương ứng của phiên bản cũ. Giải nén full source vào repo GitHub, giữ dữ liệu cá nhân và cấu hình bot. Kiểm tra tiêu đề V2.6.1, tải lại cứng Ctrl+F5. Không chỉ tải index.html vì backtest dùng Worker và các file JS.
