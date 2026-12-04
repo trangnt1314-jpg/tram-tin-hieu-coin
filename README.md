@@ -1,3 +1,47 @@
+# V2.6.1 – Evidence & SHORT Breakout hotfix
+
+Phát triển từ V2.6. Các mục sau thay thế những mô tả tương ứng của phiên bản cũ. Giải nén full source vào repo GitHub, giữ dữ liệu cá nhân và cấu hình bot. Kiểm tra tiêu đề V2.6.1, tải lại cứng Ctrl+F5. Không chỉ tải index.html vì backtest dùng Worker và các file JS.
+
+## Sửa đổi
+- Phân loại hòa vốn với |R| ≤ 1e-9; thống kê thắng/thua/hòa, win rate trên toàn bộ lệnh và win rate loại hòa vốn. CSV và bộ lọc dùng R đã chuẩn hóa. Sai số số thực không còn làm tăng giả số thắng/thua. Đối chiếu CSV BTCUSDT 4h của V2.5.1: 79 lệnh đạt Gate gồm 26 thắng, 41 thua, 12 hòa, tổng +10.70937R; 865 ứng viên gồm 283 thắng, 462 thua, 120 hòa, tổng -24.81693R. CSV cũ không được sửa.
+- Auto dùng hai lớp kiểm chứng: (1) OOS của chính sách chọn cấu hình trên train trong từng fold, (2) OOS shadow của cấu hình đang xét. Các cấu hình cố định đã khai báo được mô phỏng độc lập trong vùng test, ngay cả khi không được chọn. Tại mỗi tín hiệu chỉ lấy kết quả đã đóng trước nến tín hiệu. Không cộng gộp hai tập mẫu, không trộn hướng/chiến lược/Regime khác. Cả hai phải đạt ngưỡng mẫu/PF/E theo preset; Gate 3 dùng DD lớn hơn của hai lớp. Không hạ ngưỡng. Có thể vẫn không đủ mẫu. Cấu hình thủ công giữ kiểm chứng trực tiếp như trước.
+- Riêng SHORT Breakout: thử 3 mức R:R ròng 0.5/1.5/3, SL 1 hoặc 1.5 ATR, hoặc SL trên swing high đã xác nhận +0.25 ATR (khoảng cách phải từ 0.5 đến 3 ATR), với Standard/Fast Exit. 18 cấu hình Adaptive (9 Static); nhóm khác giữ lưới 12/6. Không ép chọn SHORT và không sửa ngưỡng Entry LONG/SHORT. Mục đích nghiên cứu dựa trên 22 ứng viên SHORT Breakout cũ (+7.75R), không xem đây là kết quả OOS độc lập của V2.6.1.
+- Khi chạy Adaptive, bổ sung đối chứng Static cùng Entry, SL, TP ban đầu của các lệnh được chọn. Tính R chênh lệch, số lệnh tốt hơn/kém hơn, và xuất CSV kết quả paired. Các lệnh Static đối chứng có thể chồng thời gian nên không phải đường vốn danh mục; nút đối chứng cả chiến lược vẫn hoạt động. Bảng xếp hạng và nhật ký hiển thị N cấu hình, N chính sách Auto và N thực sự được chọn.
+- Giữ 50.000 nến, train 10.000/test 2.000, Triple Gate, WebSocket, Adaptive Exit, Scanner và giao diện tối. Mặc định Balanced: 15 mẫu, PF ≥1.1, E dương; Conservative 30 mẫu, PF ≥1.3, E ≥0.05R. Không đổi ngưỡng.
+
+## Kiểm thử và giới hạn
+- 59 bài kiểm thử Node, gồm 5 bài mới về hòa vốn, shadow OOS và không nhìn trước, hai tầng bằng chứng, lưới cấu hình SHORT Breakout, walk-forward.
+- Engine chạy 50.000 nến tổng hợp với 20 fold. Chromium kiểm tra giao diện với API/WS/Worker mô phỏng. Không phải kết quả giao dịch thị trường thật. Chưa kết nối sàn thực tế, chưa kiểm chứng lợi nhuận hay triển khai GitHub Pages.
+- Chưa tối ưu toàn bộ ngưỡng Entry hoặc trọng số chỉ báo theo từng hướng; SL cấu trúc mới thử cho SHORT Breakout trong Auto. Kết quả CSV 4H cũ chỉ dùng để chẩn đoán/thiết kế, nên cần dữ liệu holdout chưa dùng để thiết kế để đánh giá hiệu quả mới. Không nên lựa chọn phiên bản chỉ dựa trên một lần backtest.
+
+---
+
+# V2.6 – Strategy Optimization Engine (kế thừa Hotfix V2.5.1)
+
+**Các nội dung ở mục V2.6 này thay thế cấu hình cũ bên dưới.** Đây là full source độc lập; không cần thay thế V2.5.1 đang kiểm thử cho đến khi muốn chuyển phiên bản. Giữ dữ liệu cá nhân và cấu hình bot riêng.
+
+## Mặc định và thuật toán
+
+- 50.000 nến mục tiêu (vẫn chọn được 8.000–50.000). Walk-forward train tối đa 10.000 nến, test 2.000 nến; dữ liệu ngắn sẽ giảm giai đoạn train ban đầu. Không dùng kết quả lệnh chưa đóng trước fold train. Loại 32 nến cuối mỗi fold để tránh lệnh chưa kết thúc.
+- Giữ nguyên Balanced / Conservative / Aggressive, Triple Gate, ngưỡng thống kê, Supertrend, Bollinger, Stoch RSI, WebSocket, bộ quét đa khung và giao diện Hotfix. Aggressive chỉ mô phỏng.
+- Chọn setup theo Regime tại nến tín hiệu: pullback/continuation/momentum theo hướng bull/bear; Bollinger trong range/mixed; breakout theo hướng hoặc phá vùng range/mixed; structure reversal vẫn có thể là ứng viên đảo chiều. Volatile hoặc Regime không hợp lệ bị loại khỏi tập ứng viên mới. Gate 2 vẫn kiểm tra Market Score và các điều kiện thị trường sau đó.
+- Thống kê và chọn SL/TP độc lập theo **hướng / chiến lược / Regime / cấu hình**. Mỗi nhóm chỉ dùng mẫu OOS tương ứng. Không lấy mẫu LONG hoặc Regime khác để bù thiếu mẫu. Do đó vẫn có thể thiếu mẫu. Chưa tự tối ưu ngưỡng Entry hoặc trọng số chỉ báo theo hướng; đây là bước tối ưu cấu hình risk/exit và định tuyến chiến lược.
+- Auto: 2 SL (1/1.5 ATR) × 3 R:R ròng (0.75/1.5/3) × 2 exit profile (standard/fast), tối đa 12 cấu hình nếu Adaptive, 6 nếu Static. Chọn trên train theo điều kiện train cũ và điểm E*sqrt(N) trừ độ lệch chuẩn R (phạt phân tán, heuristic không phải khoảng tin cậy). Cấu hình được chọn giữ cố định trong fold OOS. Không tự điều chỉnh theo kết quả chính fold đó. Manual vẫn giữ các lựa chọn R:R từ 0.5 đến 5.
+- Fast exit: khi chiến lược mất hiệu lực và Health dưới 55, có thể thoát ở giá mở nến tiếp theo; hòa vốn từ 0.35R, trailing từ 0.75R với khoảng 1.1 ATR. Standard giữ ngưỡng cũ. SL không được nới rộng; TP động vẫn chỉ có hiệu lực sau nến xác nhận. Thời gian giữ tối đa theo setup: Bollinger 12, Momentum 16, Pullback/Structure/Breakout 24, Continuation 32 nến. Không phải chế độ đóng bắt buộc trong ngày; khung lớn có thể giữ qua ngày.
+- Bảng phân tích Intraday: số setup kỹ thuật, setup loại bởi Regime, số ngày OOS (thời lượng tính theo ngày), ngày có lệnh, lệnh/ngày, R/ngày, thời gian từ vào đến mở nến thoát, nguyên nhân thoát lỗ, LONG/SHORT riêng, bảng xếp hạng thêm Regime và Exit profile. Thời gian thoát trong nến không thể xác định chính xác từ OHLC. Thống kê OOS ứng viên có thể chồng lệnh. Bảng “Không Gate” của V2.6 là đối chứng trên cùng ứng viên đã qua định tuyến Regime và chọn cấu hình train; không phải mọi setup trước Regime. Bảng đối chứng Triple Gate vẫn giữ nguyên.
+- Đánh giá lệnh trên từng mã/khung; không phải backtest danh mục đa mã. Position sizing paper cần nhập vốn; không kết nối tài khoản thật. Không tự đặt lệnh, không chạy nền 24/7. Không hạ Gate để ép sinh tín hiệu. 50.000 nến có thể tốn nhiều thời gian/API, sàn có thể trả ít hơn. Khung thời gian/chi phí/giá thực và lợi nhuận chưa xác minh trên sàn thật.
+
+## Kiểm thử V2.6
+
+- `node --test tests/*.test.js`: 54/54 đạt, gồm 5 bài mới kiểm tra nhóm Regime, lưới cấu hình, horizon, fast exit theo trình tự, fold và phân tích Intraday.
+- Chạy engine với 50.000 nến tổng hợp, 20 fold (không có khung lớn trong bài bench); đây chỉ là kiểm tra kỹ thuật, không phải backtest thị trường.
+- Chromium với API, WebSocket và Worker mô phỏng: nhận 50.000 nến, hiển thị 3 Gate, bảng đối chứng, bảng Intraday, 2 nút paper, điều hướng vốn. Chưa kiểm thử Worker thực trong trình duyệt với API thật hoặc triển khai GitHub Pages.
+- Mọi thông số tối ưu là giả định nghiên cứu, không đảm bảo lợi nhuận tương lai. Cần so sánh V2.5.1 và V2.6 trên cùng mã/khung, cùng khoảng thời gian OOS và chi phí, kiểm chứng holdout chưa dùng để thiết kế.
+
+---
+
+## Lịch sử thay đổi các phiên bản trước
+
 # V2.5.1 – Bản vá hiển thị Triple Gate và lệnh paper
 
 - Ba Gate hiển thị riêng phía trên biểu đồ, ngay cả khi chưa có ứng viên; có nút tới cấu hình vốn và bảng đối chứng.
