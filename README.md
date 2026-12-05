@@ -1,3 +1,25 @@
+# V2.8.0 — Intraday Strategy Lab
+
+## Cập nhật
+Giải nén toàn bộ ZIP vào repository GitHub Pages, giữ cấu hình bot/dữ liệu cá nhân riêng. Ghi đè index.html và toàn bộ js/ để worker và giao diện cùng phiên bản. Ctrl+F5, kiểm tra V2.8.0.
+
+## Thay đổi
+- Sửa lỗi nối Entry Engine: truyền smartIntraday đúng tên cho khung <=30m. Swing giữ nhánh Entry cũ. Entry LONG/SHORT có thể chọn Linh hoạt/Chặt riêng, hoặc theo preset. Đây là lựa chọn thủ công, chưa phải tối ưu tự động Entry độc lập.
+- Strategy Lab theo chiến lược và hướng: kỹ thuật gốc / qua Regime / sau Auto / qua Gate. Mỗi dòng không chồng lệnh trong nhóm hướng/chiến lược; giữa các dòng có thể chồng lệnh, không cộng thành danh mục. Gross R và Net R dùng cùng mẫu số rủi ro ban đầu có dự phòng chi phí. Gross là kết quả giá của các lệnh đã mô phỏng, không phải chạy lại với phí bằng 0.
+- Phí mỗi chiều tùy chỉnh (trống: mặc định thị trường); trượt giá mỗi chiều mặc định 0,05%; funding mặc định 0,01%/8h, chỉ là giả định debit không âm cho phái sinh tại 00/08/16 UTC, tính theo mốc đi qua và notional lúc vào. Trong nến thoát chưa biết thời điểm, dùng cuối nến (gap/pending dùng mở nến). Không truy vấn funding thực tế, không mô hình hóa khoản funding được nhận. Rủi ro/TP/dời SL vẫn dự phòng funding toàn thời gian giữ tối đa; số R lúc đóng có thể khác mục tiêu dự phòng. MFE/MAE dùng dự phòng.
+- Cost/ATR tùy chọn (0 = tắt, mặc định). Dùng chi phí khứ hồi tại Entry và dự phòng funding chia ATR; lọc trước mô phỏng cấu hình. Khi bật, ngay cả các nhóm tham chiếu cũng bị lọc; so sánh bật/tắt bằng hai lần backtest. Bộ lọc áp dụng Scanner và kế hoạch LIVE; số lần loại tham chiếu được hiển thị ở chẩn đoán.
+- Đối chứng Static/Adaptive trên cùng Entry/SL/TP tham chiếu, kể cả chưa có Auto hay Gate. Mẫu đối chứng chọn theo Static rồi mô phỏng Adaptive; cặp Adaptive có thể chồng lệnh, không phải đường vốn. Có đối chứng trên ứng viên Auto (cấu hình được chọn), riêng với đối chứng tham chiếu. CSV Strategy Lab và CSV từng lệnh có Gross/Net/cost.
+- Gom nhóm lý do loại; giữ bảng xếp hạng Compact, Triple Gate, Auto, Adaptive Exit, WebSocket và giao diện tối. Không hạ ngưỡng Gate. Không đặt lệnh thật.
+
+## Kiểm thử
+`node --test tests/*.test.js`: 70/70 đạt. Smoke test engine với 5.000 nến tổng hợp 15m + 1H, 3 fold, 10 nhóm Strategy Lab, 142 lệnh tham chiếu, 78 ứng viên Auto, 26 lệnh qua Gate. Kết quả tổng hợp không phải thị trường thật. Kiểm thử toàn app Chromium bị giới hạn môi trường truy cập local; chưa xác nhận luồng GitHub Pages, kết nối sàn thật, hiệu quả dữ liệu thực hay hiệu năng 50.000 nến V2.8.0. 
+
+## Cấu hình kiểm chứng khởi đầu
+BTCUSDT Futures, 15m, 50.000 nến, Balanced, Entry linh hoạt, Auto, Adaptive, phí mặc định thị trường, trượt 0,05% mỗi chiều, funding 0,01%/8h, Cost/ATR tắt. Giữ cấu hình Gate đang dùng để đối chiếu; bấm Áp dụng. Chọn Strategy Lab mẫu Kỹ thuật gốc hoặc Qua Regime để xem Gross/Net trước Auto. Có thể xuất CSV. Không chọn chiến lược hay cấu hình dựa trên kết quả OOS rồi xem chính OOS đó như kiểm chứng độc lập. Cần giai đoạn holdout mới sau khi chọn.
+
+---
+## Lịch sử phiên bản trước
+
 # V2.7.0 — Smart Intraday & Entry Diagnostics
 
 ## Cập nhật
