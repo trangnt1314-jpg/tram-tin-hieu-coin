@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),O=require('../js/opportunity');
+const base=()=>Array.from({length:40},(_,i)=>({t:i*1000,ct:i*1000+999,o:100,c:100,h:101,l:99,v:10}));
+test('impulse breakout symmetric and projection beyond price',()=>{for(const sg of [1,-1]){const a=base();Object.assign(a.at(-1),{c:100+sg*3,h:sg>0?103:100,l:sg>0?100:97});const r=O.detect(a,2,sg);assert.ok(r.impulse&&r.breakout);assert.ok(sg*(r.projection-a.at(-1).c)>0);}});
+test('post shock retest retains broken level',()=>{const a=base();Object.assign(a[37],{o:100,c:104,h:105,l:100});Object.assign(a[38],{o:104,c:102,h:104,l:101});Object.assign(a[39],{o:102,c:103,h:103.2,l:101});const r=O.detect(a,2,1);assert.equal(r.event.level,101);assert.ok(r.retestTrigger);});
+test('trace retains rejection and outcome separate from decision',()=>{const a=base(),r=O.trace({rows:[{side:'short',setup:'retest',detected:true,ready:false,checks:[{name:'risk',ok:false}]}]},a[20])[0];assert.deepEqual(r.failed,['risk']);assert.deepEqual(O.outcome(r,a,20,2),{mfeATR:.5,maeATR:.5});assert.equal(O.outcome(r,a,39,2),null);});

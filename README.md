@@ -192,3 +192,5 @@ See CHANGELOG-V4.4.md for implemented scope and limitations.
 
 
 V4.5.3 Research Preview: see CHANGELOG-V4.5.3.md.
+
+V4.5.8 Research Preview (partial roadmap): see CHANGELOG-V4.5.8.md.
