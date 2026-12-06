@@ -54,11 +54,13 @@ function hullCore(c,opt={}){
  const k=c.at(-1), n=opt.hullLength||55, mode=opt.hullMode||'HMA', h=H.hull(c,n,mode), j=c.length-1;
  const dir=i=>Number.isFinite(h[i])&&Number.isFinite(h[i-2])?Math.sign(h[i]-h[i-2]):0;
  const d=dir(j), prev=dir(j-1), bb=I.bollinger(c).at(-1), atr=c.length>14?c.slice(-14).reduce((s,x,i)=>s+Math.max(x.h-x.l,Math.abs(x.h-c[c.length-15+i].c),Math.abs(x.l-c[c.length-15+i].c)),0)/14:0;
- const market={kind:d>0?'bull':d<0?'bear':'mixed',dir:d,valid:!!d,atr,hull:h[j],phase:'Hull',score:d*100};
+ const st=(typeof module==='object'?require('./supertrend'):root.Supertrend).series(c).at(-1), main=st?.dir||0, higher=opt.higherCandles?.length>=20?(typeof module==='object'?require('./supertrend'):root.Supertrend).series(opt.higherCandles).at(-1)?.dir||0:0, osc=I.stochRSI(c).at(-1), recent=c.slice(-11,-1), vol=mean(recent.map(x=>x.v)), swingHigh=Math.max(...c.slice(-6).map(x=>x.h)), swingLow=Math.min(...c.slice(-6).map(x=>x.l));
+ const market={mainDir:higher||main,higherDir:higher,localDir:main,stoch:osc,volumeRatio:vol>0?k.v/vol:null,candle:k.c>=k.o?'Tăng':'Giảm',phaseLabel:!main?'Chưa rõ':main===d?'Thuận xu hướng':'Nhịp hồi ngược xu hướng',kind:d>0?'bull':d<0?'bear':'mixed',dir:d,valid:!!d,atr,hull:h[j],phase:'Hull',score:d*100};
  const out={market,asof:k?.ct,reference:k?.c,atr,rows:[],signals:[],rawSignals:[],status:'wait',side:null,setup:null,message:d>0?'Hull tăng · chờ đổi hướng':d<0?'Hull giảm · chờ đổi hướng':'Chưa đủ dữ liệu Hull'};
- if(!k||!d||!prev||d===prev||!atr||!bb||opt.preview||d<0&&opt.allowShort===false)return out;
- const side=d>0?'long':'short', signal={side,setup:'hull',reference:k.c,asof:k.ct,atr,level:k.c,stopAnchor:d>0?bb.lower:bb.upper,band:bb,hullLength:n,hullMode:mode,market,checks:[{name:'Hull đổi hướng',ok:true}],ready:true,watch:true,status:'confirmed',qualityInputs:{trend:50,entry:50,higher:50}};
- return {...out,rows:[signal],signals:[signal],rawSignals:[signal],status:'confirmed',side,setup:'hull',message:'Hull đổi hướng · '+side.toUpperCase()};
+ const flip=!!d&&!!prev&&d!==prev, base=c.slice(-5,-1), continuation=!!d&&d===prev&&base.length===4&&(d>0?k.c>Math.max(...base.map(x=>x.h)):k.c<Math.min(...base.map(x=>x.l)))&&base.some(x=>d*(x.c-x.o)<0)&&Math.max(...base.map(x=>x.h))-Math.min(...base.map(x=>x.l))<=2.5*atr;
+ if(!k||!d||(!flip&&!continuation)||!atr||!bb||opt.preview||d<0&&opt.allowShort===false)return out;
+ const side=d>0?'long':'short', signal={side,setup:'hull',entryType:flip?'flip':'continuation',swingHigh,swingLow,reference:k.c,asof:k.ct,atr,level:k.c,stopAnchor:d>0?bb.lower:bb.upper,band:bb,hullLength:n,hullMode:mode,market,checks:[{name:flip?'Hull đổi hướng':'Hull tiếp diễn',ok:true}],ready:true,watch:true,status:'confirmed',qualityInputs:{trend:50,entry:50,higher:50}};
+ return {...out,rows:[signal],signals:[signal],rawSignals:[signal],status:'confirmed',side,setup:'hull',message:(flip?'Hull đổi hướng':'Hull tiếp diễn')+' · '+side.toUpperCase()};
 }
 function directionFirst(candles,opt={}){
  const legacy=analyze(candles,opt), c=[...new Map(candles.filter(k=>finite(k.t)&&finite(k.ct)&&k.t<=opt.now&&k.final!==false&&k.ct<opt.now&&[k.o,k.h,k.l,k.c].every(v=>finite(v)&&v>0)&&k.h>=Math.max(k.o,k.c)&&k.l<=Math.min(k.o,k.c)).map(k=>[k.t,k])).values()].sort((a,b)=>a.t-b.t),k=c.at(-1),atr=legacy.atr;

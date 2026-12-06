@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict'),Q=require('../js/quality');
+const opt={fee:.001,slippage:0,fundingRate:0,ms:3600000};
+test('Hull outside band has projected target on both sides',()=>{for(const side of ['long','short']){const reference=side==='long'?112:88;const p=Q.plan({side,setup:'hull',reference,atr:2,band:{lower:90,middle:100,upper:110},swingLow:109,swingHigh:91},reference,opt);assert.ok(p);assert.ok(p.sg*(p.tp-reference)>0);assert.ok(p.rr>=.5);}});
+test('Hull trailing never widens stop and extends target causally',()=>{const p=Q.plan({side:'long',setup:'hull',reference:112,atr:2,band:{lower:90,middle:100,upper:110},swingLow:109},112,opt);const state={sl:p.sl,tp:p.tp,extensions:0};const next=Q.manage(p,state,{c:p.tp-.5,t:1},{hull:{dir:1,band:{lower:108,upper:p.tp+3}}});assert.ok(next.sl>=state.sl);assert.ok(next.tp>state.tp);});
