@@ -1,5 +1,6 @@
 /* Intraday V2: independent causal setups, shared chart indicator formulas. */
 (function(root){'use strict';
+const B=typeof module==='object'?require('./market-behavior'):root.MarketBehavior;
 const I=typeof module==='object'?require('./chart-indicators'):root.ChartIndicators;
 const names={pullback:'Trend Pullback',bollinger:'Bollinger Reversal',momentum:'Momentum Entry',structure:'Structure Reversal',breakout:'Breakout',continuation:'Strong Trend Continuation'};
 const setups=Object.keys(names),finite=Number.isFinite,mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
@@ -51,6 +52,7 @@ function analyze(candles,{now=Date.now(),preview=false,trend=null,reversal=null,
 function directionFirst(candles,opt={}){
  const legacy=analyze(candles,opt), c=[...new Map(candles.filter(k=>finite(k.t)&&finite(k.ct)&&k.t<=opt.now&&k.final!==false&&k.ct<opt.now&&[k.o,k.h,k.l,k.c].every(v=>finite(v)&&v>0)&&k.h>=Math.max(k.o,k.c)&&k.l<=Math.min(k.o,k.c)).map(k=>[k.t,k])).values()].sort((a,b)=>a.t-b.t),k=c.at(-1),atr=legacy.atr;
  if(!k||!(atr>0)||opt.preview)return {...legacy,signals:[],rawSignals:[],status:'wait',side:null,setup:null};
+ if(opt.behavior45)return B.evaluate(c,opt,legacy)||legacy;
  const t=opt.trend, row=id=>t.rows.find(x=>x.id===id&&x.enabled!==false), st=row('supertrend'),struct=row('structure'),dmi=row('dmi');
  const direction=Number.isFinite(st?.dir)&&Number.isFinite(struct?.score)&&st.dir*struct.score>=0&&st.dir*t.score>=15?st.dir:0;
  const shock=(k.h-k.l)/atr, regime=shock>3?'volatile':direction===1?'bull':direction===-1?'bear':dmi?.adx<22?'range':'mixed';
