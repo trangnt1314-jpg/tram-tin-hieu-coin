@@ -186,3 +186,6 @@ See CHANGELOG-V4.3.md.
 
 ## V4.3.1
 Xem [CHANGELOG-V4.3.1.md](CHANGELOG-V4.3.1.md).
+
+## V4.4.0
+See CHANGELOG-V4.4.md for implemented scope and limitations.
