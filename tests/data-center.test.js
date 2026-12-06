@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict'),D=require('../js/data-center');
+test('asset isolation',()=>{assert.equal(D.crypto('bstock','TSLAUSDT'),false);assert.equal(D.crypto('futures','ETHUSDT'),true);assert.equal(D.crypto('coin','BTCUSDT'),false)});
+test('aligned returns exclude future',()=>{const b=Array.from({length:70},(_,i)=>({t:i,ct:i,c:100*Math.exp(i*.01+Math.sin(i)*.02)}));const a=b.map(k=>({...k,c:k.c**2}));const r=D.context(a,b,50);assert.equal(r.n,50);assert.ok(Math.abs(r.beta-2)<1e-9);assert.ok(Math.abs(r.correlation-1)<1e-9)});
+test('cache reuse closed contiguous candles',async()=>{let calls=0;const rows=Array.from({length:100},(_,i)=>({t:i*10,ct:i*10+9,c:1}));const opt={key:'test',count:100,cutoff:1000,step:10,active:()=>true,continuous:true,fetchPage:async()=>{calls++;return rows}};assert.equal((await D.history(opt)).length,100);assert.equal((await D.history(opt)).length,100);assert.equal(calls,1)});

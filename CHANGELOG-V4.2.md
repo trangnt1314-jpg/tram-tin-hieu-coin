@@ -1,0 +1,2 @@
+# V4.2 Research Preview
+Fixed-only forward monitor, local storage, independent paper accounts, closed-bar signals and next-bar open simulation, CSV. No live orders. Forward uses technical routing and plan cost checks, not dynamic OOS Triple Gate; comparison is descriptive. Browser must remain open for timely updates; catch-up is historical simulation. No browser or live market verification. Auto/Replay cannot be frozen as a single fixed configuration.

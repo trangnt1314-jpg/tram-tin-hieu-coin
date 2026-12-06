@@ -180,3 +180,6 @@ Mọi setup dùng nến đúng hướng, đóng ít nhất nửa biên độ the
 - Backtest: cùng ứng viên OOS, so sánh không Gate, G1, G1+G2, G1+G3 và G1+G2+G3. Bảng ngưỡng V2.4 giữ riêng để đối chứng. Replay mỗi mã/khung không chồng lệnh, giả định vốn paper 10.000 USDT, risk 0.5%, DD tính theo R đã thực hiện, dừng nhận lệnh khi DD chạm ngưỡng (không đảm bảo DD không thể vượt ngưỡng do lệnh cuối/gap). R là đơn vị chuẩn hóa, không phải backtest tài khoản ghép nhiều mã/khung hoặc lãi kép; chưa mô phỏng equity mark-to-market. Bảng LONG/SHORT theo Regime và cột Gate/lý do trong nhật ký/CSV. Không thay đổi thuật toán Entry hoặc tối ưu riêng trọng số từng hướng trong bản này; Auto SL/TP vẫn chọn riêng nhóm theo train.
 - Cấu hình vốn và Market Score dùng trong phiên hiện tại; reload cần nhập lại. Dữ liệu paper lưu localStorage như V2.3; không xóa lịch sử nếu muốn giữ DD. Các chế độ Gate vẫn là thông số thử nghiệm, chưa xác nhận lợi nhuận hoặc kết nối API thật.
 - Kiểm thử: `node --test tests/*.test.js` (49 bài), kiểm tra cú pháp JS và giao diện Chromium với REST/WebSocket/worker mô phỏng. Không phải xác nhận hiệu quả giao dịch thật.
+
+## V4.3.0
+See CHANGELOG-V4.3.md.
