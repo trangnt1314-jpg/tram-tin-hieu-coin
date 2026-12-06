@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../js/entry.js');
+test('radar explains blocked and forming opportunities',()=>{assert.match(E.radarMessage({kind:'volatile'},[]),/WAIT/);assert.match(E.radarMessage({kind:'mixed'},[]),/WAIT/);assert.match(E.radarMessage({kind:'bear'},[{route:true,side:'short',setup:'retest',checks:[{name:'Retest',ok:false}]}]),/FORMING.*Retest/);});
