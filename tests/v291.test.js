@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),Q=require('../js/quality');
+test('signed funding transfers in opposite directions',()=>{const p={entry:100,fill:100,f:.0005,s:0,reserve:0,fundingRate:.0001,fundingByTime:true,signedFunding:true};assert.equal(Q.costBreakdown({...p,sg:1},100,0,28800000).fundingCost,.01);assert.equal(Q.costBreakdown({...p,sg:-1},100,0,28800000).fundingCost,-.01);});
+test('research runner ignores fixed target and closes at boundary',()=>{const p={entry:100,fill:100,sg:1,f:0,s:0,reserve:0,risk:2,sl:98,tp:102,maxBars:10,noTP:true};const a=[{o:100,h:104,l:99,c:103,t:0,ct:1},{o:103,h:106,l:102,c:105,t:2,ct:3}];const x=Q.simulate(p,a,0,1);assert.equal(x.reason,'RESEARCH END');assert.equal(x.exit,105);});

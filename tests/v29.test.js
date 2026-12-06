@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),Q=require('../js/quality');
+test('cash accounting includes both fees and caps notional',()=>{const t={qualified:true,entryTime:1,side:'long',risk:1,fill:100,net:1.9,gross:2,feeCost:.1,fundingCost:0,slippageCost:0};const a=Q.account([t]);assert.equal(a.equity,101.9);assert.equal(a.fee,.1);assert.equal(a.long.n,1);});
+test('cost gate rejects small target',()=>{const sig={side:'long',atr:.1,reference:100,setup:'pullback'};const opt={fee:.001,ms:900000,slippage:0,fundingRate:0,rr:1,v29:true,costGate:.2};assert.equal(Q.plan(sig,100,opt),null);});
