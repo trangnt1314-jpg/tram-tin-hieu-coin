@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),Q=require('../js/quality');
+for(const sg of [1,-1])test('V3 runner ignores time cap and fixed TP, side '+sg,()=>{const p={entry:100,fill:100,sg,f:0,s:0,reserve:0,risk:2,sl:100-sg*2,tp:100+sg*2,maxBars:1,noTP:true};const a=Array.from({length:5},(_,i)=>{const o=100+sg*i,c=o+sg;return {o,c,h:Math.max(o,c),l:Math.min(o,c),t:i*2,ct:i*2+1}});const x=Q.simulate(p,a,0,4);assert.equal(x.reason,'RESEARCH END');assert.equal(x.bars,5);assert.equal(x.R,2.5);});
+test('fees use both actual notionals',()=>{const p={entry:100,fill:100,sg:1,f:.0005,s:0,reserve:0};assert.equal(Q.costBreakdown(p,110).feeCost,.105);});
