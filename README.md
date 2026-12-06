@@ -183,3 +183,6 @@ Mọi setup dùng nến đúng hướng, đóng ít nhất nửa biên độ the
 
 ## V4.3.0
 See CHANGELOG-V4.3.md.
+
+## V4.3.1
+Xem [CHANGELOG-V4.3.1.md](CHANGELOG-V4.3.1.md).
