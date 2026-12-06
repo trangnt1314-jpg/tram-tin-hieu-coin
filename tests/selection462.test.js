@@ -1,0 +1,3 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),Q=require('../js/quality');
+const opt={selection462:true,fee:.001,slippage:0,ms:3600000,stopMode:'atr',stopValue:1.5,rr:2,v29:true,v3:true,exitMode:'adaptive'};
+for(const side of ['long','short'])test('recovery fixed structure and middle band '+side,()=>{const sg=side==='long'?1:-1,s={side,setup:'bollinger',atr:2,reference:100,stopAnchor:100-sg*2,location:{targetSource:'BAND_MIDDLE',target:100+sg*4}};const p=Q.plan(s,100,opt);a.ok(p);a.equal(p.sl,s.stopAnchor);a.equal(p.tp,s.location.target);a.equal(p.runner,false);a.equal(p.maxBars,12);a.equal(Q.plan({...s,location:{...s.location,target:100+sg}},100,opt),null);a.equal(Q.configs({...opt,auto:true},side,'bollinger').length,1);});
