@@ -47,5 +47,26 @@ function analyze(candles,{now=Date.now(),preview=false,trend=null,reversal=null,
  }
  const signals=rows.filter(x=>x.ready).map(x=>({...x,status:preview?'preview':'confirmed',reference:k.c,asof:k.ct,atr})),first=signals[0];return {...out,status:first?first.status:rows.some(x=>x.watch)?'watch':'wait',side:first?.side??null,setup:first?.setup??null,rows,signals,atr,volumeRatio:vol,message:first?`${signals.length} ứng viên · ${preview?'nến đang chạy':'nến đóng'}`:'Chờ điểm kích hoạt theo chiến lược'};
 }
-const api={config:cfg,names,setups,locationScore,analyze};if(typeof module==='object')module.exports=api;else root.EntryEngine=api;
+// V4 direction-first research: independent causal triggers, then routing.
+function directionFirst(candles,opt={}){
+ const legacy=analyze(candles,opt), c=[...new Map(candles.filter(k=>finite(k.t)&&finite(k.ct)&&k.t<=opt.now&&k.final!==false&&k.ct<opt.now&&[k.o,k.h,k.l,k.c].every(v=>finite(v)&&v>0)&&k.h>=Math.max(k.o,k.c)&&k.l<=Math.min(k.o,k.c)).map(k=>[k.t,k])).values()].sort((a,b)=>a.t-b.t),k=c.at(-1),atr=legacy.atr;
+ if(!k||!(atr>0)||opt.preview)return {...legacy,signals:[],rawSignals:[],status:'wait',side:null,setup:null};
+ const t=opt.trend, row=id=>t.rows.find(x=>x.id===id&&x.enabled!==false), st=row('supertrend'),struct=row('structure'),dmi=row('dmi');
+ const direction=Number.isFinite(st?.dir)&&Number.isFinite(struct?.score)&&st.dir*struct.score>=0&&st.dir*t.score>=15?st.dir:0;
+ const shock=(k.h-k.l)/atr, regime=shock>3?'volatile':direction===1?'bull':direction===-1?'bear':dmi?.adx<22?'range':'mixed';
+ const health=direction?Math.max(0,Math.min(100,50+direction*((row('roc')?.score||0)+(row('kalman')?.score||0))/4)):null;
+ const market={kind:regime,dir:direction,score:t.score,structure:struct?.score,supertrend:st?.dir,adx:dmi?.adx,higher:opt.higher?.score,shock,valid:true,health};
+ const bb=I.bollinger(c),mid=bb.at(-1).middle, stoch=I.stochRSI(c),a=stoch.at(-1),z=stoch.at(-2), rows=[];
+ for(const side of ['long','short']){if(side==='short'&&!opt.allowShort)continue;const sg=side==='long'?1:-1, aligned=direction===sg, prev=c.at(-2), n=opt.breakout||5, prior=c.slice(-n-1,-1), level=sg===1?Math.max(...prior.map(x=>x.h)):Math.min(...prior.map(x=>x.l)), turn=sg*(a.k-z.k)>0, candle=sg*(k.c-k.o)>0, volume=legacy.volumeRatio, short=c.slice(-4,-1), small=sg===1?Math.max(...short.map(x=>x.h)):Math.min(...short.map(x=>x.l));
+ const add=(setup,ref,checks,route)=>{if(opt.enabled&&!opt.enabled.includes(setup)||opt.enabledDirections&&!opt.enabledDirections.includes(side+'/'+setup))return;const all=[['Nến xác nhận',candle],['Không đuổi giá',sg*(k.c-ref)<=1.2*atr],...checks].map(([name,ok])=>({name,ok:!!ok}));const old=legacy.rows.find(x=>x.side===side&&x.setup===setup)||legacy.rows.find(x=>x.side===side);rows.push({...old,side,setup,level:ref,checks:all,ready:all.every(x=>x.ok),watch:true,route,market,reference:k.c,asof:k.ct,atr,volumeRatio:volume,extension:sg*(k.c-ref)/atr});};
+ add('pullback',mid,[['Hồi về vùng giữa',c.slice(-4).some((x,i)=>sg*( (sg===1?x.l:x.h)-bb[c.length-4+i].middle)<=.2*atr)],['Từ chối vùng hồi',sg*(k.c-mid)>0],['Stoch quay hướng',turn]],aligned);
+ add('breakout',level,[['Phá vùng',sg*(k.c-level)>0&&sg*(prev.c-level)<=0],['Volume xác nhận',volume>=1.05]],aligned);
+ add('continuation',small,[['Phá cấu trúc ngắn hạn',sg*(k.c-small)>0],['Động lượng',sg*(k.c-c.at(-11).c)>0],['Nhịp hồi trước đó',short.some((x,i)=>i>0&&sg*(x.c-short[i-1].c)<0)]],aligned);
+ let retest=null;for(let j=c.length-2;j>=Math.max(n,c.length-9);j--){const w=c.slice(j-n,j),l=sg===1?Math.max(...w.map(x=>x.h)):Math.min(...w.map(x=>x.l));if(sg*(c[j].c-l)>0&&sg*(c[j-1].c-l)<=0){retest=l;break;}}
+ if(retest!==null)add('retest',retest,[['Kiểm tra vùng phá',Math.abs((sg===1?k.l:k.h)-retest)<=.4*atr],['Đóng đúng phía',sg*(k.c-retest)>0],['Không mất vùng trước đó',sg*(prev.c-retest)>=-.4*atr]],aligned);
+ const range=legacy.rows.find(x=>x.side===side&&x.setup==='bollinger');if(range)rows.push({...range,route:regime==='range',market,reference:k.c,asof:k.ct,atr});
+ }
+ const raw=rows.filter(x=>x.ready).map(x=>({...x,status:'confirmed'})),signals=raw.filter(x=>x.route&&regime!=='volatile');const diagnostics=rows.map(x=>({...x,ready:x.ready&&x.route&&regime!=='volatile',checks:[...x.checks,{name:'Direction First routing',ok:x.route&&regime!=='volatile'}]}));return {...legacy,market,rows:diagnostics,signals,rawSignals:raw,status:signals.length?'confirmed':'wait',side:signals[0]?.side??null,setup:signals[0]?.setup??null,message:signals.length?'Direction First: '+signals.length+' ứng viên':'Direction First: WAIT'};
+}
+const api={config:cfg,names:{...names,retest:'Breakout / Breakdown Retest'},setups,locationScore,analyze,directionFirst};if(typeof module==='object')module.exports=api;else root.EntryEngine=api;
 })(globalThis);
