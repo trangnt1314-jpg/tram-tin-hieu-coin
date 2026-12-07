@@ -1,3 +1,11 @@
+# Trạm tín hiệu Coin V4.8.0 — Research Preview
+
+Cập nhật: xem [CHANGELOG-V4.8.0.md](CHANGELOG-V4.8.0.md). Giữ ZIP V4.6.7 để rollback. Thay toàn bộ source, giữ dữ liệu trình duyệt và sao lưu riêng trước khi thay đổi cấu hình. Không tự đặt lệnh. Risk State 6/12/18% dựa trên vốn đóng lệnh, chỉ là ngưỡng nghiên cứu. Backtest và Forward mới hỗ trợ phục hồi có điều kiện; paper LIVE chính chưa tự phục hồi khi PAUSED. Các chiến lược đã khóa từ bản cũ không tự chuyển đổi.
+
+Kiểm thử: `node --test tests/*.test.js`.
+
+---
+
 # V2.8.0 — Intraday Strategy Lab
 
 ## Cập nhật
