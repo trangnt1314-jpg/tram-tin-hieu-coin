@@ -49,6 +49,36 @@ function analyze(candles,{now=Date.now(),preview=false,trend=null,reversal=null,
  const signals=rows.filter(x=>x.ready).map(x=>({...x,status:preview?'preview':'confirmed',reference:k.c,asof:k.ct,atr})),first=signals[0];return {...out,status:first?first.status:rows.some(x=>x.watch)?'watch':'wait',side:first?.side??null,setup:first?.setup??null,rows,signals,atr,volumeRatio:vol,message:first?`${signals.length} ứng viên · ${preview?'nến đang chạy':'nến đóng'}`:'Chờ điểm kích hoạt theo chiến lược'};
 }
 // V4 direction-first research: independent causal triggers, then routing.
+// Independent closed-bar market context. Hull is not an input to classification.
+function regime481(c,h=[],opt={}){
+ const k=c.at(-1); if(!k||c.length<60)return {kind:'unknown',state:'UNKNOWN',mainDir:0,localDir:0,higherDir:0};
+ const ST=typeof module==='object'?require('./supertrend'):root.Supertrend;
+ const localDir=ST.series(c).at(-1)?.dir||0;
+ const closed=h.filter(x=>x.final!==false&&x.ct<=k.ct).slice(-200),last=closed.at(-1);
+ const higherDir=closed.length>=200&&(!opt.hms||k.ct-last.ct<opt.hms)?ST.series(closed).at(-1)?.dir||0:0;
+ const mainDir=opt.hms?higherDir:localDir;
+ const bb=I.bollinger(c),width=b=>b&&b.middle>0?(b.upper-b.lower)/b.middle:null;
+ const widths=bb.slice(-61,-1).map(width).filter(Number.isFinite).sort((a,b)=>a-b),w=width(bb.at(-1)),wp=width(bb.at(-2)),q=widths[Math.floor(widths.length*.2)],median=widths[Math.floor(widths.length*.5)];
+ const erAt=end=>{const a=c.slice(end-20,end+1);let travel=0;for(let i=1;i<a.length;i++)travel+=Math.abs(a[i].c-a[i-1].c);return travel?Math.abs(a.at(-1).c-a[0].c)/travel:0;};
+ const adxAt=end=>{let tr=0,p=0,m=0,adx=0,n=14,count=0;for(let i=1;i<=end;i++){const a=c[i],b=c[i-1],u=a.h-b.h,d=b.l-a.l,t=Math.max(a.h-a.l,Math.abs(a.h-b.c),Math.abs(a.l-b.c)),pp=u>d&&u>0?u:0,mm=d>u&&d>0?d:0;if(i<=n){tr+=t;p+=pp;m+=mm;}else{tr=tr-tr/n+t;p=p-p/n+pp;m=m-m/n+mm;}if(i<n)continue;const dx=p+m?100*Math.abs(p-m)/(p+m):0;count++;adx=count<=n?adx+dx/n:(adx*(n-1)+dx)/n;}return adx;};
+ const j=c.length-1,adx=adxAt(j),er=erAt(j),prevQuiet=adxAt(j-1)<25&&erAt(j-1)<.25||wp<=q;
+ const prior=c.slice(-21,-1),hi=Math.max(...prior.map(x=>x.h)),lo=Math.min(...prior.map(x=>x.l)),breakDir=k.c>hi?1:k.c<lo?-1:0;
+ const structure=c.slice(-21,-1),first=structure.slice(0,10),second=structure.slice(10),hi1=Math.max(...first.map(x=>x.h)),lo1=Math.min(...first.map(x=>x.l)),hi2=Math.max(...second.map(x=>x.h)),lo2=Math.min(...second.map(x=>x.l)),structureDir=hi2>hi1&&lo2>lo1?1:hi2<hi1&&lo2<lo1?-1:0;
+ const compression=w<=q&&er<.35,quiet=adx<25&&er<.25;
+ const expansion=!!breakDir&&(prevQuiet||compression||quiet)&&w>=wp;
+ const state=expansion?'EXPANSION':compression?'COMPRESSION':quiet?'SIDEWAY':adx>=25&&er>=.25&&localDir===structureDir?(localDir>0?'UPTREND':'DOWNTREND'):'TRANSITION';
+ return {state,kind:state==='SIDEWAY'||state==='COMPRESSION'?'range':state==='UPTREND'?'bull':state==='DOWNTREND'?'bear':state==='EXPANSION'?'expansion':'mixed',mainDir,localDir,higherDir,adx,er,width:w,widthMedian:median,structureDir,breakDir,rangeHigh:hi,rangeLow:lo,quiet:state==='SIDEWAY'||state==='COMPRESSION',priorQuiet:prevQuiet};
+}
+function regimePolicy481(m,d,mode='S0',c=[]){
+ if(mode==='S1'&&m.state==='EXPANSION'&&m.priorQuiet)return {allowed:false,multiplier:0,profile:'runner',reason:'S1: chờ qua nến phá tích lũy'};
+ if(mode==='S3'&&(m.state==='EXPANSION'||m.state==='TRANSITION'&&m.priorQuiet)&&m.breakDir!==d)return {allowed:false,multiplier:0,profile:'runner',reason:'Phá biên ngược tín hiệu Hull'};
+ if(mode==='S0'||!m.quiet)return {allowed:true,multiplier:1,profile:'runner',reason:''};
+ if(mode==='S1')return {allowed:false,multiplier:0,profile:'runner',reason:'Sideway / tích lũy: không mở lệnh'};
+ if(mode==='S2')return {allowed:true,multiplier:.25,profile:'runner',reason:'Sideway: 25% rủi ro cơ sở'};
+ if(mode==='S3')return {allowed:m.breakDir===d,multiplier:1,profile:'runner',reason:m.breakDir===d?'':'Sideway: chờ phá biên 20 nến cùng hướng'};
+ if(mode==='S4'){const bb=I.bollinger(c),k=c.at(-1),b=bb.at(-1),touch=c.slice(-4).some((x,i)=>{const z=bb[c.length-Math.min(4,c.length)+i];return z&&(d>0?x.l<=z.lower:x.h>=z.upper);}),inside=b&&k.c>=b.lower&&k.c<=b.upper,room=b&&d*(b.middle-k.c)>0;return {allowed:!!(touch&&inside&&room),multiplier:1,profile:'range',reason:touch&&inside&&room?'':'Sideway: chờ chạm biên, đóng trong dải và còn dư địa đến giữa'};}
+ return {allowed:false,multiplier:0,profile:'runner',reason:'Chế độ Sideway không hợp lệ'};
+}
 function hullCore(c,opt={}){
  const H=typeof module==='object'?require('./indicator-lab'):root.IndicatorLab;
  const k=c.at(-1), n=opt.hullLength||55, mode=opt.hullMode||'HMA', h=H.hull(c,n,mode), j=c.length-1;
@@ -56,10 +86,12 @@ function hullCore(c,opt={}){
  const d=dir(j), prev=dir(j-1), bb=I.bollinger(c).at(-1), atr=c.length>14?c.slice(-14).reduce((s,x,i)=>s+Math.max(x.h-x.l,Math.abs(x.h-c[c.length-15+i].c),Math.abs(x.l-c[c.length-15+i].c)),0)/14:0;
  const st=(typeof module==='object'?require('./supertrend'):root.Supertrend).series(c).at(-1), main=st?.dir||0, higher=opt.higherCandles?.length>=20?(typeof module==='object'?require('./supertrend'):root.Supertrend).series(opt.higherCandles).at(-1)?.dir||0:0, osc=I.stochRSI(c).at(-1), recent=c.slice(-11,-1), vol=mean(recent.map(x=>x.v)), swingHigh=Math.max(...c.slice(-6).map(x=>x.h)), swingLow=Math.min(...c.slice(-6).map(x=>x.l));
  const market={mainDir:higher||main,higherDir:higher,localDir:main,stoch:osc,volumeRatio:vol>0?k.v/vol:null,candle:k.c>=k.o?'Tăng':'Giảm',phaseLabel:!main?'Chưa rõ':main===d?'Thuận xu hướng':'Nhịp hồi ngược xu hướng',kind:d>0?'bull':d<0?'bear':'mixed',dir:d,valid:!!d,atr,hull:h[j],phase:'Hull',score:d*100};
+ if(opt.regime481){const m=regime481(c,opt.higherCandles||[],opt);Object.assign(market,m,{hullDirection:d,dir:m.localDir,score:m.localDir*100,valid:!!m.localDir,phaseLabel:m.quiet?"Đi ngang / tích lũy":!m.mainDir?"Chưa rõ xu hướng lớn":d===m.mainDir?"Thuận xu hướng":"Ngược xu hướng"});}
  const out={market,asof:k?.ct,reference:k?.c,atr,rows:[],signals:[],rawSignals:[],status:'wait',side:null,setup:null,message:d>0?'Hull tăng · chờ đổi hướng':d<0?'Hull giảm · chờ đổi hướng':'Chưa đủ dữ liệu Hull'};
  const flip=!!d&&!!prev&&d!==prev, base=c.slice(-5,-1), continuation=!!d&&d===prev&&base.length===4&&(d>0?k.c>Math.max(...base.map(x=>x.h)):k.c<Math.min(...base.map(x=>x.l)))&&base.some(x=>d*(x.c-x.o)<0)&&Math.max(...base.map(x=>x.h))-Math.min(...base.map(x=>x.l))<=2.5*atr;
  if(!k||!d||(!flip&&!continuation)||!atr||!bb||opt.preview||d<0&&opt.allowShort===false)return out;
  const side=d>0?'long':'short', signal={side,setup:'hull',entryType:flip?'flip':'continuation',swingHigh,swingLow,reference:k.c,asof:k.ct,atr,level:k.c,stopAnchor:d>0?bb.lower:bb.upper,band:bb,hullLength:n,hullMode:mode,market,checks:[{name:flip?'Hull đổi hướng':'Hull tiếp diễn',ok:true}],ready:true,watch:true,status:'confirmed',qualityInputs:{trend:50,entry:50,higher:50}};
+ if(opt.regime481){const policy=regimePolicy481(market,d,opt.sidewayMode,c),alignment=market.mainDir?d===market.mainDir?'aligned':'counter':'unknown';Object.assign(signal,{tradeAlignment:alignment,regimeRisk:policy.multiplier,exitProfile481:policy.profile==='range'?'range':opt.contextExit481&&alignment==='counter'?'counter':'runner',policyReason:policy.reason});if(!policy.allowed){const row={...signal,ready:false,checks:[...signal.checks,{name:policy.reason,ok:false}]};return {...out,rows:[row],rawSignals:[signal],excludedRegime:1,message:policy.reason};}}
  return {...out,rows:[signal],signals:[signal],rawSignals:[signal],status:'confirmed',side,setup:'hull',message:(flip?'Hull đổi hướng':'Hull tiếp diễn')+' · '+side.toUpperCase()};
 }
 function directionFirst(candles,opt={}){
@@ -84,5 +116,5 @@ function directionFirst(candles,opt={}){
  const raw=rows.filter(x=>x.ready).map(x=>({...x,status:'confirmed'})),signals=raw.filter(x=>x.route&&regime!=='volatile');const diagnostics=rows.map(x=>({...x,ready:x.ready&&x.route&&regime!=='volatile',checks:[...x.checks,{name:'Direction First routing',ok:x.route&&regime!=='volatile'}]}));return {...legacy,market,rows:diagnostics,signals,rawSignals:raw,status:signals.length?'confirmed':'wait',side:signals[0]?.side??null,setup:signals[0]?.setup??null,message:signals.length?'Direction First: '+signals.length+' ứng viên':radarMessage(market,diagnostics)};
 }
 function radarMessage(market,rows){if(market.kind==='volatile')return 'WAIT · biến động bất thường';const eligible=rows.filter(r=>r.route);if(!eligible.length)return 'WAIT · '+market.kind+' · chưa có hướng/setup phù hợp';const ranked=eligible.map(r=>({r,missing:r.checks.filter(c=>!c.ok)})).sort((a,b)=>a.missing.length-b.missing.length);const {r,missing}=ranked[0];return (missing.length<=2?'FORMING':'WATCH')+' · '+market.kind+' · '+r.side.toUpperCase()+' '+r.setup+' · '+missing.map(c=>c.name).join(', ');}
-const api={hullCore,radarMessage,config:cfg,names:{...names,hull:'Hull Suite',retest:'Breakout / Breakdown Retest'},setups,locationScore,analyze,directionFirst};if(typeof module==='object')module.exports=api;else root.EntryEngine=api;
+const api={regime481,regimePolicy481,hullCore,radarMessage,config:cfg,names:{...names,hull:'Hull Suite',retest:'Breakout / Breakdown Retest'},setups,locationScore,analyze,directionFirst};if(typeof module==='object')module.exports=api;else root.EntryEngine=api;
 })(globalThis);
