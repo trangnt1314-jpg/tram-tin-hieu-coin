@@ -1,3 +1,11 @@
+# Trạm tín hiệu Coin V4.8.2 — Research Preview
+
+Cập nhật toàn bộ source vào repository hiện tại, giữ ZIP V4.8.1.1 dự phòng. Ctrl+F5 và xác nhận V4.8.2. Cấu hình Hull theo từng thị trường / khung thời gian, mặc định S0. Chạy đối chứng Sideway S0–S5 và đối chứng SHORT Flip / Continuation / Runner cũ trước khi xuất ZIP kiểm chứng. Không tự chọn cấu hình thắng. Chi tiết: [CHANGELOG-V4.8.2.md](CHANGELOG-V4.8.2.md).
+
+Kiểm thử: `node --test tests/*.test.js`.
+
+---
+
 # Trạm tín hiệu Coin V4.8.0 — Research Preview
 
 Cập nhật: xem [CHANGELOG-V4.8.0.md](CHANGELOG-V4.8.0.md). Giữ ZIP V4.6.7 để rollback. Thay toàn bộ source, giữ dữ liệu trình duyệt và sao lưu riêng trước khi thay đổi cấu hình. Không tự đặt lệnh. Risk State 6/12/18% dựa trên vốn đóng lệnh, chỉ là ngưỡng nghiên cứu. Backtest và Forward mới hỗ trợ phục hồi có điều kiện; paper LIVE chính chưa tự phục hồi khi PAUSED. Các chiến lược đã khóa từ bản cũ không tự chuyển đổi.
