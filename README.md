@@ -205,3 +205,6 @@ V4.5.8 Research Preview (partial roadmap): see CHANGELOG-V4.5.8.md.
 
 ## V4.8.1 Preview
 In Hull settings choose Sideway mode S0–S4 (default S0, no filtering for baseline). Optional countertrend exit and structure trailing are research switches. Run Backtest, then select **So sánh Sideway S0–S4** for five policy replays plus two exit variations. Select **Xuất ZIP kiểm chứng** to download the complete worker inputs and results, not just the 1000 candles displayed on the chart. See CHANGELOG-V4.8.1.md for definitions and limitations. Do not treat retrospective winners as a validated live strategy.
+
+## V4.8.1.1 – Export hotfix
+Update the full source; confirm the version reads V4.8.1.1. Run Backtest, optionally run Sideway comparison, and click **Xuất ZIP kiểm chứng** next to the filtered CSV button. ZIP includes the complete Backtest snapshot and comparison when available. The status below the buttons reports errors or the number of candles/trades being downloaded. See CHANGELOG-V4.8.1.1.md. Trading engines are unchanged.
