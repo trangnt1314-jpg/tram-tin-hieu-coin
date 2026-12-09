@@ -1,0 +1,13 @@
+# V4.8.4 — Filter Intelligence (Research Preview)
+
+Base V4.8.3. New profiles default S0; explicitly saved profiles are preserved, including S6. Choose S0 manually if an existing profile selected S6. Keep existing hard risk limits and Hull/Runner unchanged in S0. No automatic historical winner promotion.
+
+## New research
+- S7 adaptive range: if price is in recognized quiet/40-bar range, reject narrow ranges (<3 ATR) and middle entries. Favorable outer quarter only; room to range midpoint >=0.75 ATR; 50% base risk, SL outside prior boundary with 0.25 ATR buffer, target midpoint. Revalidate location and minimum net RR >=1 at next open. Matching confirmed breakout retains normal risk. Research thresholds, not optimized. S7 is optional and not promoted.
+- Filter Effectiveness Lab: quick S0/S6/S7 and full S0–S7 comparisons on identical data; account net, PF, closed-equity DD, fees, expectancy, paired baseline candidates that were directly rejected, other absent/new candidates, each fold's net delta, and missed wins/losses avoided. The independent audit simulates each directly rejected raw signal with baseline Runner and next open, through the OOS fold boundary; can overlap; not portfolio PnL. Missing plans/results explicitly excluded from win/loss classification. ZIP `sideway-comparison.json` includes `filterEffects` and per-signal audit rows. No automatic selection or trading.
+- Verdict only describes the measured sample; better net with no higher DD, no lower PF, positive net and PF>1 is an improvement on sample, not proof of future returns. Higher DD or lower net requires separate evaluation.
+
+## Validation
+- 152/152 Node tests passed (148 existing plus 4; version assertion updated). JS/inline script syntax checked. No end-to-end browser test performed.
+- Replayed exact BTCUSDT 4H verification input (15,887 local candles, 2,648 higher candles, 4 folds, exported 0.10% round-trip fee). S0 253 selected, 132.99293 USDT equity, PF 1.32050, DD 10.45633%, fee 8.28204. S6 and S7 both 184 selected, 107.26280 USDT, PF 1.12848, DD 13.36668%, fee 3.70773. S7 allowed three more technical signals than S6 but no resulting improvement in selected account trades. S6 direct blocked raw audit 458 of 527 measurable, 161 winners +357.29R, 286 losers -220.00R, 11 flat; 69 unavailable. Largest missed +54.10R. Candidate counterfactuals overlap; cannot interpret these sums as account PnL. S6/S7 underperform baseline on this sample. No new holdout, 1H full rerun, other-coin data, cross-asset automatic study or nested train-only selection in this release. No guarantee of increased profits.
+- `node tools/replay484.js /path/to/extracted-verify-zip S6 S7` reproduces comparison.

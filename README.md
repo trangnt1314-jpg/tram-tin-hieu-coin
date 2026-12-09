@@ -1,3 +1,9 @@
+# Trạm tín hiệu Coin V4.8.4 — Filter Intelligence Preview
+
+Giữ ZIP V4.8.3 dự phòng. Cập nhật toàn bộ source, Ctrl+F5. Hồ sơ mới mặc định S0; hồ sơ đã lưu không tự thay đổi. Nếu đang chọn S6, chọn S0 để đối chứng. Sau Backtest, bấm Đối chứng nhanh S0/S6/S7 hoặc Kiểm định bộ lọc S0–S7; xuất ZIP kiểm chứng. Các chế độ nghiên cứu chưa được tự động chọn. Chi tiết và giới hạn: [CHANGELOG-V4.8.4.md](CHANGELOG-V4.8.4.md).
+
+---
+
 # Trạm tín hiệu Coin V4.8.3 — Sideway & Performance Preview
 
 Cập nhật toàn bộ source, giữ ZIP V4.8.2 dự phòng. Ctrl+F5. S6 là chế độ mặc định chỉ cho hồ sơ crypto 4H mới; các hồ sơ đã lưu giữ nguyên. Chọn S6 thủ công nếu hồ sơ cũ đang ở S0. Data Center chọn mã, khung và số nến; cập nhật ngày cần bật chủ động. Backtest có chọn phạm vi 8.000–50.000 nến, tự chạy hoặc thủ công, dừng, tiến độ, và đối chứng nhanh S0/S6. Xem [CHANGELOG-V4.8.3.md](CHANGELOG-V4.8.3.md). Không đặt lệnh thật.
