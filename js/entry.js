@@ -53,7 +53,7 @@ function analyze(candles,{now=Date.now(),preview=false,trend=null,reversal=null,
 function regime481(c,h=[],opt={}){
  const k=c.at(-1); if(!k||c.length<60)return {kind:'unknown',state:'UNKNOWN',mainDir:0,localDir:0,higherDir:0};
  const ST=typeof module==='object'?require('./supertrend'):root.Supertrend;
- const localDir=ST.series(c).at(-1)?.dir||0;
+ const localSeries=ST.series(c),localDir=localSeries.at(-1)?.dir||0,previousLocalDir=localSeries.at(-2)?.dir||0;
  const closed=h.filter(x=>x.final!==false&&x.ct<=k.ct).slice(-200),last=closed.at(-1);
  const higherDir=closed.length>=200&&(!opt.hms||k.ct-last.ct<opt.hms)?ST.series(closed).at(-1)?.dir||0:0;
  const mainDir=opt.hms?higherDir:localDir;
@@ -61,13 +61,13 @@ function regime481(c,h=[],opt={}){
  const widths=bb.slice(-61,-1).map(width).filter(Number.isFinite).sort((a,b)=>a-b),w=width(bb.at(-1)),wp=width(bb.at(-2)),q=widths[Math.floor(widths.length*.2)],median=widths[Math.floor(widths.length*.5)];
  const erAt=end=>{const a=c.slice(end-20,end+1);let travel=0;for(let i=1;i<a.length;i++)travel+=Math.abs(a[i].c-a[i-1].c);return travel?Math.abs(a.at(-1).c-a[0].c)/travel:0;};
  const adxAt=end=>{let tr=0,p=0,m=0,adx=0,n=14,count=0;for(let i=1;i<=end;i++){const a=c[i],b=c[i-1],u=a.h-b.h,d=b.l-a.l,t=Math.max(a.h-a.l,Math.abs(a.h-b.c),Math.abs(a.l-b.c)),pp=u>d&&u>0?u:0,mm=d>u&&d>0?d:0;if(i<=n){tr+=t;p+=pp;m+=mm;}else{tr=tr-tr/n+t;p=p-p/n+pp;m=m-m/n+mm;}if(i<n)continue;const dx=p+m?100*Math.abs(p-m)/(p+m):0;count++;adx=count<=n?adx+dx/n:(adx*(n-1)+dx)/n;}return adx;};
- const j=c.length-1,adx=adxAt(j),er=erAt(j),prevQuiet=adxAt(j-1)<25&&erAt(j-1)<.25||wp<=q;
+ const j=c.length-1,adx=adxAt(j),priorADX=adxAt(j-1),er=erAt(j),prevQuiet=priorADX<25&&erAt(j-1)<.25||wp<=q;
  const prior=c.slice(-21,-1),hi=Math.max(...prior.map(x=>x.h)),lo=Math.min(...prior.map(x=>x.l)),breakDir=k.c>hi?1:k.c<lo?-1:0;
  const structure=c.slice(-21,-1),first=structure.slice(0,10),second=structure.slice(10),hi1=Math.max(...first.map(x=>x.h)),lo1=Math.min(...first.map(x=>x.l)),hi2=Math.max(...second.map(x=>x.h)),lo2=Math.min(...second.map(x=>x.l)),structureDir=hi2>hi1&&lo2>lo1?1:hi2<hi1&&lo2<lo1?-1:0;
  const compression=w<=q&&er<.35,quiet=adx<25&&er<.25;
  const expansion=!!breakDir&&(prevQuiet||compression||quiet)&&w>=wp;
  const state=expansion?'EXPANSION':compression?'COMPRESSION':quiet?'SIDEWAY':adx>=25&&er>=.25&&localDir===structureDir?(localDir>0?'UPTREND':'DOWNTREND'):'TRANSITION';
- return {state,kind:state==='SIDEWAY'||state==='COMPRESSION'?'range':state==='UPTREND'?'bull':state==='DOWNTREND'?'bear':state==='EXPANSION'?'expansion':'mixed',mainDir,localDir,higherDir,adx,er,width:w,widthMedian:median,structureDir,breakDir,rangeHigh:hi,rangeLow:lo,quiet:state==='SIDEWAY'||state==='COMPRESSION',priorQuiet:prevQuiet};
+ return {state,kind:state==='SIDEWAY'||state==='COMPRESSION'?'range':state==='UPTREND'?'bull':state==='DOWNTREND'?'bear':state==='EXPANSION'?'expansion':'mixed',mainDir,localDir,previousLocalDir,higherDir,adx,priorADX,er,width:w,widthMedian:median,structureDir,breakDir,rangeHigh:hi,rangeLow:lo,quiet:state==='SIDEWAY'||state==='COMPRESSION',priorQuiet:prevQuiet};
 }
 function regimePolicy481(m,d,mode='S0',c=[]){
  if(mode==='S1'&&m.state==='EXPANSION'&&m.priorQuiet)return {allowed:false,multiplier:0,profile:'runner',reason:'S1: chờ qua nến phá tích lũy'};
@@ -79,20 +79,77 @@ function regimePolicy481(m,d,mode='S0',c=[]){
  if(mode==='S4'){const bb=I.bollinger(c),k=c.at(-1),b=bb.at(-1),touch=c.slice(-4).some((x,i)=>{const z=bb[c.length-Math.min(4,c.length)+i];return z&&(d>0?x.l<=z.lower:x.h>=z.upper);}),inside=b&&k.c>=b.lower&&k.c<=b.upper,room=b&&d*(b.middle-k.c)>0;return {allowed:!!(touch&&inside&&room),multiplier:1,profile:'range',reason:touch&&inside&&room?'':'Sideway: chờ chạm biên, đóng trong dải và còn dư địa đến giữa'};}
  return {allowed:false,multiplier:0,profile:'runner',reason:'Chế độ Sideway không hợp lệ'};
 }
+// V4.8.2: bounded causal replay, no persistent mutable signal state.
+// A range is frozen from prior 20 closed candles. Pending Hull direction expires
+// after 12 bars, or on opposite Hull direction, gap, or wrong-side break.
+function lifecycle482(c,dirs,quiet,atr,ms,compression=[]){
+ const end=c.length-1;let range=null,pending=null,lastBreak=null,event=null,expired=null;
+ for(let i=Math.max(21,end-48);i<=end;i++){
+  const k=c[i],d=dirs[i],prev=dirs[i-1],flip=!!d&&!!prev&&d!==prev;
+  if(ms&&k.t-c[i-1].t!==ms){range=pending=lastBreak=null;}
+  if(range&&i-range.i>24){range=pending=null;expired='Hết hạn vùng tích lũy';}
+  if(pending&&(i-pending.i>12||d!==pending.d)){pending=null;expired='Hull đổi hướng / hết hạn chờ';}
+  const broke=range&&(k.c>range.high?1:k.c<range.low?-1:0);
+  if(broke){const old=range;lastBreak={i,d:broke};if(pending&&pending.d===broke&&d===broke){if(i===end)event={direction:d,origin:c[pending.i].ct,high:old.high,low:old.low,age:i-pending.i};}else if(flip&&d===broke){if(i===end)event={direction:d,origin:k.ct,high:old.high,low:old.low,age:0};}range=pending=null;}
+  if(!broke&&quiet[i]){
+   if(!range){const prior=c.slice(i-20,i);range={i,kind:compression[i]?"COMPRESSION":"SIDEWAY",high:Math.max(...prior.map(x=>x.h),k.h),low:Math.min(...prior.map(x=>x.l),k.l)};}
+   if(compression[i])range.kind="COMPRESSION";
+   if(flip)pending={i,d};
+  }
+ }
+ const k=c[end],d=dirs[end],travel=range?range.high-range.low:0;
+ return {range,pending:pending?{direction:pending.d,time:c[pending.i].ct,age:end-pending.i}:null,event,expired,breakNow:lastBreak?.i===end,forming:!!lastBreak&&end-lastBreak.i<=4,breakDirection:lastBreak?.d||0,rangeWidthATR:atr>0&&range?travel/atr:null};
+}
+function lifecycleContext482(c,h,atr,ms){
+ const bb=I.bollinger(c),width=b=>b&&b.middle>0?(b.upper-b.lower)/b.middle:null,ws=bb.map(width),dirs=h.map((v,i)=>Number.isFinite(v)&&Number.isFinite(h[i-2])?Math.sign(v-h[i-2]):0),quiet=[],compression=[];let p=0,m=0,adx=0,count=0;
+ for(let i=1;i<c.length;i++){
+  const a=c[i],b=c[i-1],u=a.h-b.h,d=b.l-a.l,pp=u>d&&u>0?u:0,mm=d>u&&d>0?d:0;
+  if(i<=14){p+=pp;m+=mm;}else{p=p-p/14+pp;m=m-m/14+mm;}
+  if(i<14)continue;const dx=p+m?100*Math.abs(p-m)/(p+m):0;count++;adx=count<=14?adx+dx/14:(adx*13+dx)/14;
+  if(i<60||i<c.length-50)continue;let travel=0;for(let j=i-19;j<=i;j++)travel+=Math.abs(c[j].c-c[j-1].c);const er=travel?Math.abs(a.c-c[i-20].c)/travel:0;
+  const past=ws.slice(Math.max(0,i-60),i).filter(Number.isFinite).sort((x,y)=>x-y),q=past[Math.floor(past.length*.2)];compression[i]=ws[i]<=q&&er<.35;quiet[i]=(adx<25&&er<.25)||compression[i];
+ }
+ return lifecycle482(c,dirs,quiet,atr,ms,compression);
+}
+// Wide trading range: prior 40 closed bars, overlap of both halves and low directional efficiency.
+// Thresholds are research defaults; breakout is judged against frozen prior boundaries.
+function broadRange483(c){
+ const a=c.slice(-41,-1),k=c.at(-1);if(a.length!==40||!k)return {active:false,breakDir:0};
+ const bounds=x=>({hi:Math.max(...x.map(k=>k.h)),lo:Math.min(...x.map(k=>k.l))});
+ const {hi,lo}=bounds(a),x=bounds(a.slice(0,20)),y=bounds(a.slice(20));let travel=0;for(let i=1;i<a.length;i++)travel+=Math.abs(a[i].c-a[i-1].c);
+ const width=hi-lo,small=Math.min(x.hi-x.lo,y.hi-y.lo),overlap=small>0?Math.max(0,Math.min(x.hi,y.hi)-Math.max(x.lo,y.lo))/small:0,er=travel?Math.abs(a.at(-1).c-a[0].c)/travel:0;
+ const active=width>0&&overlap>=.45&&er<=.30&&Math.abs(a.at(-1).c-a[0].c)<=.35*width;
+ return {active,high:hi,low:lo,overlap,er,breakDir:active?(k.c>hi?1:k.c<lo?-1:0):0};
+}
+// Exact same trailing context as hullCore, without computing entry-only diagnostics.
+function hullExitContext483(c,opt={}){
+ const H=typeof module==='object'?require('./indicator-lab'):root.IndicatorLab,h=H.hull(c,opt.hullLength||55,opt.hullMode||'HMA'),j=c.length-1;
+ const dir=Number.isFinite(h[j])&&Number.isFinite(h[j-2])?Math.sign(h[j]-h[j-2]):0;
+ const atr=c.length>14?c.slice(-14).reduce((s,x,i)=>s+Math.max(x.h-x.l,Math.abs(x.h-c[c.length-15+i].c),Math.abs(x.l-c[c.length-15+i].c)),0)/14:0;
+ return {hull:{dir,band:I.bollinger(c.slice(-20)).at(-1),atr,swingLow:Math.min(...c.slice(-6,-1).map(k=>k.l)),swingHigh:Math.max(...c.slice(-6,-1).map(k=>k.h))}};
+}
 function hullCore(c,opt={}){
  const H=typeof module==='object'?require('./indicator-lab'):root.IndicatorLab;
  const k=c.at(-1), n=opt.hullLength||55, mode=opt.hullMode||'HMA', h=H.hull(c,n,mode), j=c.length-1;
  const dir=i=>Number.isFinite(h[i])&&Number.isFinite(h[i-2])?Math.sign(h[i]-h[i-2]):0;
- const d=dir(j), prev=dir(j-1), bb=I.bollinger(c).at(-1), atr=c.length>14?c.slice(-14).reduce((s,x,i)=>s+Math.max(x.h-x.l,Math.abs(x.h-c[c.length-15+i].c),Math.abs(x.l-c[c.length-15+i].c)),0)/14:0;
+ const d=dir(j), prev=dir(j-1), atr=c.length>14?c.slice(-14).reduce((s,x,i)=>s+Math.max(x.h-x.l,Math.abs(x.h-c[c.length-15+i].c),Math.abs(x.l-c[c.length-15+i].c)),0)/14:0;
+ const flip=!!d&&!!prev&&d!==prev, base=c.slice(-5,-1), continuation=!!d&&d===prev&&base.length===4&&(d>0?k.c>Math.max(...base.map(x=>x.h)):k.c<Math.min(...base.map(x=>x.l)))&&base.some(x=>d*(x.c-x.o)<0)&&Math.max(...base.map(x=>x.h))-Math.min(...base.map(x=>x.l))<=2.5*atr;
+ const wide=opt.regime481&&opt.sidewayMode==='S6'?broadRange483(c):null,wideBreak=!!wide?.active&&!!d&&wide.breakDir===d;
+ // Backtest does not use WAIT diagnostics; skip them only when a signal cannot be emitted.
+ if(opt.fast483&&!opt.lifecycle482&&opt.sidewayMode!=='S5'&&!flip&&!continuation&&!wideBreak)return {signals:[],rawSignals:[],rows:[],status:'wait'};
+ const bb=I.bollinger(c.slice(-20)).at(-1);
  const st=(typeof module==='object'?require('./supertrend'):root.Supertrend).series(c).at(-1), main=st?.dir||0, higher=opt.higherCandles?.length>=20?(typeof module==='object'?require('./supertrend'):root.Supertrend).series(opt.higherCandles).at(-1)?.dir||0:0, osc=I.stochRSI(c).at(-1), recent=c.slice(-11,-1), vol=mean(recent.map(x=>x.v)), swingHigh=Math.max(...c.slice(-6).map(x=>x.h)), swingLow=Math.min(...c.slice(-6).map(x=>x.l));
  const market={mainDir:higher||main,higherDir:higher,localDir:main,stoch:osc,volumeRatio:vol>0?k.v/vol:null,candle:k.c>=k.o?'Tăng':'Giảm',phaseLabel:!main?'Chưa rõ':main===d?'Thuận xu hướng':'Nhịp hồi ngược xu hướng',kind:d>0?'bull':d<0?'bear':'mixed',dir:d,valid:!!d,atr,hull:h[j],phase:'Hull',score:d*100};
  if(opt.regime481){const m=regime481(c,opt.higherCandles||[],opt);Object.assign(market,m,{hullDirection:d,dir:m.localDir,score:m.localDir*100,valid:!!m.localDir,phaseLabel:m.quiet?"Đi ngang / tích lũy":!m.mainDir?"Chưa rõ xu hướng lớn":d===m.mainDir?"Thuận xu hướng":"Ngược xu hướng"});}
  const out={market,asof:k?.ct,reference:k?.c,atr,rows:[],signals:[],rawSignals:[],status:'wait',side:null,setup:null,message:d>0?'Hull tăng · chờ đổi hướng':d<0?'Hull giảm · chờ đổi hướng':'Chưa đủ dữ liệu Hull'};
- const flip=!!d&&!!prev&&d!==prev, base=c.slice(-5,-1), continuation=!!d&&d===prev&&base.length===4&&(d>0?k.c>Math.max(...base.map(x=>x.h)):k.c<Math.min(...base.map(x=>x.l)))&&base.some(x=>d*(x.c-x.o)<0)&&Math.max(...base.map(x=>x.h))-Math.min(...base.map(x=>x.l))<=2.5*atr;
- if(!k||!d||(!flip&&!continuation)||!atr||!bb||opt.preview||d<0&&opt.allowShort===false)return out;
- const side=d>0?'long':'short', signal={side,setup:'hull',entryType:flip?'flip':'continuation',swingHigh,swingLow,reference:k.c,asof:k.ct,atr,level:k.c,stopAnchor:d>0?bb.lower:bb.upper,band:bb,hullLength:n,hullMode:mode,market,checks:[{name:flip?'Hull đổi hướng':'Hull tiếp diễn',ok:true}],ready:true,watch:true,status:'confirmed',qualityInputs:{trend:50,entry:50,higher:50}};
- if(opt.regime481){const policy=regimePolicy481(market,d,opt.sidewayMode,c),alignment=market.mainDir?d===market.mainDir?'aligned':'counter':'unknown';Object.assign(signal,{tradeAlignment:alignment,regimeRisk:policy.multiplier,exitProfile481:policy.profile==='range'?'range':opt.contextExit481&&alignment==='counter'?'counter':'runner',policyReason:policy.reason});if(!policy.allowed){const row={...signal,ready:false,checks:[...signal.checks,{name:policy.reason,ok:false}]};return {...out,rows:[row],rawSignals:[signal],excludedRegime:1,message:policy.reason};}}
- return {...out,rows:[signal],signals:[signal],rawSignals:[signal],status:'confirmed',side,setup:'hull',message:(flip?'Hull đổi hướng':'Hull tiếp diễn')+' · '+side.toUpperCase()};
+ const lc=opt.regime481&&(opt.sidewayMode==='S5'||opt.lifecycle482)?lifecycleContext482(c,h,atr,opt.ms):null;if(lc){market.lifecycle=lc.breakNow?'BREAKOUT':lc.pending?'WAIT_BREAKOUT':market.state==='COMPRESSION'?'COMPRESSION':market.state==='SIDEWAY'?'SIDEWAY':market.previousLocalDir&&market.localDir!==market.previousLocalDir?'REVERSAL':lc.forming?'TREND_FORMING':market.state==='UPTREND'||market.state==='DOWNTREND'?'TREND_CONTINUATION':market.adx<market.priorADX&&market.structureDir!==market.localDir?'TREND_WEAKENING':'TRANSITION';market.pendingHull=lc.pending;market.accumulation=lc.range?{high:lc.range.high,low:lc.range.low,age:j-lc.range.i,kind:lc.range.kind}:null;if(lc.pending)out.message=opt.sidewayMode==='S5'?'Hull chờ phá vùng tích lũy':'Quan sát Hull trong vùng tích lũy';}
+
+ const delayed=opt.sidewayMode==='S5'&&lc?.event?.direction===d;
+ if(wide){market.wideRange=wide; if(wide.active&&!wide.breakDir){market.state='SIDEWAY';market.kind='range';market.quiet=true;market.phaseLabel='Sideway biên rộng';}else if(wideBreak){market.state='EXPANSION';market.kind='expansion';market.quiet=false;market.phaseLabel='Phá biên Sideway';}}
+ if(!k||!d||(!flip&&!continuation&&!delayed&&!wideBreak)||!atr||!bb||opt.preview||d<0&&opt.allowShort===false)return out;
+ const side=d>0?'long':'short', signal={side,setup:'hull',entryType:delayed?'pending_breakout':wideBreak&&!flip&&!continuation?'range_breakout':flip?'flip':'continuation',pendingOrigin:delayed?lc.event.origin:null,swingHigh,swingLow,reference:k.c,asof:k.ct,atr,level:k.c,stopAnchor:d>0?bb.lower:bb.upper,band:bb,hullLength:n,hullMode:mode,market,checks:[{name:delayed?'Hull chờ phá vùng đã xác nhận':flip?'Hull đổi hướng':'Hull tiếp diễn',ok:true}],ready:true,watch:true,status:'confirmed',qualityInputs:{trend:50,entry:50,higher:50}};
+ if(opt.regime481){let policy=opt.sidewayMode==='S6'?(wideBreak||!wide?.active&&!market.quiet?{allowed:true,multiplier:1,profile:'runner',reason:''}:{allowed:false,multiplier:0,profile:'runner',reason:'S6: chờ phá biên Sideway cùng hướng Hull'}):opt.sidewayMode==='S5'?(delayed||market.breakDir===d&&!market.quiet&&!lc?.range&&!lc?.pending?{allowed:true,multiplier:1,profile:'runner',reason:''}:market.quiet||lc?.range||lc?.pending?{allowed:false,multiplier:0,profile:'runner',reason:'S5: chờ phá vùng tích lũy đã lưu'}:{allowed:true,multiplier:1,profile:'runner',reason:''}):regimePolicy481(market,d,opt.sidewayMode,c);if(opt.shortFlip482&&d<0&&flip&&!delayed&&(market.quiet||market.mainDir!==-1||market.localDir!==-1))policy={allowed:false,multiplier:0,profile:'runner',reason:'SHORT Flip: chưa thuận xu hướng chính và khung hiện tại'};if(opt.contOnly482&&(flip||delayed))policy={allowed:false,multiplier:0,profile:'runner',reason:'Chỉ nghiên cứu Hull tiếp diễn'};const alignment=market.mainDir?d===market.mainDir?'aligned':'counter':'unknown';Object.assign(signal,{tradeAlignment:alignment,regimeRisk:policy.multiplier,exitProfile481:policy.profile==='range'?'range':opt.contextExit481&&alignment==='counter'?'counter':'runner',policyReason:policy.reason});if(!policy.allowed){const row={...signal,ready:false,checks:[...signal.checks,{name:policy.reason,ok:false}]};return {...out,rows:[row],rawSignals:[signal],excludedRegime:1,message:policy.reason};}}
+ return {...out,rows:[signal],signals:[signal],rawSignals:[signal],status:'confirmed',side,setup:'hull',message:(wideBreak?'Hull phá biên 40 nến':delayed?'Hull phá vùng đã lưu':flip?'Hull đổi hướng':'Hull tiếp diễn')+' · '+side.toUpperCase()};
 }
 function directionFirst(candles,opt={}){
  const legacy=analyze(candles,opt), c=[...new Map(candles.filter(k=>finite(k.t)&&finite(k.ct)&&k.t<=opt.now&&k.final!==false&&k.ct<opt.now&&[k.o,k.h,k.l,k.c].every(v=>finite(v)&&v>0)&&k.h>=Math.max(k.o,k.c)&&k.l<=Math.min(k.o,k.c)).map(k=>[k.t,k])).values()].sort((a,b)=>a.t-b.t),k=c.at(-1),atr=legacy.atr;
@@ -116,5 +173,5 @@ function directionFirst(candles,opt={}){
  const raw=rows.filter(x=>x.ready).map(x=>({...x,status:'confirmed'})),signals=raw.filter(x=>x.route&&regime!=='volatile');const diagnostics=rows.map(x=>({...x,ready:x.ready&&x.route&&regime!=='volatile',checks:[...x.checks,{name:'Direction First routing',ok:x.route&&regime!=='volatile'}]}));return {...legacy,market,rows:diagnostics,signals,rawSignals:raw,status:signals.length?'confirmed':'wait',side:signals[0]?.side??null,setup:signals[0]?.setup??null,message:signals.length?'Direction First: '+signals.length+' ứng viên':radarMessage(market,diagnostics)};
 }
 function radarMessage(market,rows){if(market.kind==='volatile')return 'WAIT · biến động bất thường';const eligible=rows.filter(r=>r.route);if(!eligible.length)return 'WAIT · '+market.kind+' · chưa có hướng/setup phù hợp';const ranked=eligible.map(r=>({r,missing:r.checks.filter(c=>!c.ok)})).sort((a,b)=>a.missing.length-b.missing.length);const {r,missing}=ranked[0];return (missing.length<=2?'FORMING':'WATCH')+' · '+market.kind+' · '+r.side.toUpperCase()+' '+r.setup+' · '+missing.map(c=>c.name).join(', ');}
-const api={regime481,regimePolicy481,hullCore,radarMessage,config:cfg,names:{...names,hull:'Hull Suite',retest:'Breakout / Breakdown Retest'},setups,locationScore,analyze,directionFirst};if(typeof module==='object')module.exports=api;else root.EntryEngine=api;
+const api={broadRange483,hullExitContext483,lifecycle482,lifecycleContext482,regime481,regimePolicy481,hullCore,radarMessage,config:cfg,names:{...names,hull:'Hull Suite',retest:'Breakout / Breakdown Retest'},setups,locationScore,analyze,directionFirst};if(typeof module==='object')module.exports=api;else root.EntryEngine=api;
 })(globalThis);

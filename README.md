@@ -1,3 +1,9 @@
+# Trạm tín hiệu Coin V4.8.3 — Sideway & Performance Preview
+
+Cập nhật toàn bộ source, giữ ZIP V4.8.2 dự phòng. Ctrl+F5. S6 là chế độ mặc định chỉ cho hồ sơ crypto 4H mới; các hồ sơ đã lưu giữ nguyên. Chọn S6 thủ công nếu hồ sơ cũ đang ở S0. Data Center chọn mã, khung và số nến; cập nhật ngày cần bật chủ động. Backtest có chọn phạm vi 8.000–50.000 nến, tự chạy hoặc thủ công, dừng, tiến độ, và đối chứng nhanh S0/S6. Xem [CHANGELOG-V4.8.3.md](CHANGELOG-V4.8.3.md). Không đặt lệnh thật.
+
+---
+
 # Trạm tín hiệu Coin V4.8.2 — Research Preview
 
 Cập nhật toàn bộ source vào repository hiện tại, giữ ZIP V4.8.1.1 dự phòng. Ctrl+F5 và xác nhận V4.8.2. Cấu hình Hull theo từng thị trường / khung thời gian, mặc định S0. Chạy đối chứng Sideway S0–S5 và đối chứng SHORT Flip / Continuation / Runner cũ trước khi xuất ZIP kiểm chứng. Không tự chọn cấu hình thắng. Chi tiết: [CHANGELOG-V4.8.2.md](CHANGELOG-V4.8.2.md).
