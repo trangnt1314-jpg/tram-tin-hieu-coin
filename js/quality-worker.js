@@ -1,2 +1,2 @@
-importScripts('chart-indicators.js?v=4.8.6','supertrend.js?v=4.8.6','trend.js?v=4.8.6','indicator-lab.js?v=4.8.6','reversal.js?v=4.8.6','opportunity.js?v=4.8.6','market-behavior.js?v=4.8.6','entry.js?v=4.8.6','triple.js?v=4.8.6','quality.js?v=4.8.6');
+importScripts('chart-indicators.js?v=4.8.7','supertrend.js?v=4.8.7','trend.js?v=4.8.7','indicator-lab.js?v=4.8.7','reversal.js?v=4.8.7','opportunity.js?v=4.8.7','market-behavior.js?v=4.8.7','entry.js?v=4.8.7','triple.js?v=4.8.7','quality.js?v=4.8.7');
 self.onmessage=e=>{try{const {c,h,opt,progress}=e.data;self.postMessage({result:QualityEngine.backtest(c,h,opt,progress?p=>self.postMessage({progress:p}):undefined)});}catch(err){self.postMessage({error:String(err.message||err)});}};
