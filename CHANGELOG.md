@@ -1,3 +1,11 @@
+# V4.9.2 – Data Integrity / Calendar Backtest
+
+- Crypto Backtest, Scanner and Workbench now use UTC calendar ranges of 360/720/1080/1800 days, ending at the latest completed UTC day, plus 240 main warm-up candles and HTF warm-up. Walk-forward train 180 days / test 90 days.
+- Strict loader validates OHLCV, alignment, complete first/interior/last candles; identical duplicates are deduplicated, conflicts rejected; attempts API repair of cache holes; never synthesizes bars. Worker independently checks declared range. Max 200,000 candles per series; larger requests fail. Cache cap increased to 200,000. Non-crypto calendar research blocked until session calendar is implemented.
+- Data coverage progress bars and LONG/SHORT Flip/Continuation Net R visual. CSV includes calendar/engine/config metadata and active-vs-fixed difference separately from P0.
+- New Forward runs and Demo execution UI paused for research; saved Forward state retained. Local START_DEMO_ORDERS.bat is disabled; use START_DEMO.bat. Existing exchange positions must be checked and managed before replacing the old app. Bridge remains V4.9.1.
+- Scope: first data integrity phase, not unified execution engine or E0–E8 optimization. 189 JS and 44 Python tests pass locally. No live Binance historical coverage, actual browser/Windows or profitability validation.
+
 # V4.9.1 – Auto Connect & Session Recovery
 
 - Baseline V4.9.0; update directly from V4.8.7.5, no intermediate install.
