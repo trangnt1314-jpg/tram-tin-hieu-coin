@@ -1,3 +1,15 @@
+# V4.9.1 – Auto Connect & Session Recovery
+
+- Baseline V4.9.0; update directly from V4.8.7.5, no intermediate install.
+- Windows DPAPI per-user opt-in vault after authenticated preflight; no plaintext credentials in package or repository.
+- One-click preview/order launchers, key reset/forget, safe stop-new-entries helper, optional preview-only Windows Startup shortcut.
+- Durable atomic session checkpoint, account-key hash binding, journal tail/count validation, explicit resume only after read-only exchange reconciliation. No auto-adoption of old sessions, no automatic replay of stale signals. Mismatch or uncertain state fails closed; flat-account archive preserves previous checkpoint and journal.
+- UI recovery status, reconnect status polling, explicit Resume, archive action. Temporary read failures retry; no trading request retry.
+- Same trading logic as V4.9.0; all js modules unchanged. No newly executed Binance orders, Windows DPAPI runtime test or full browser UI verification.
+- Verification: 177/177 Node tests and 44/44 Python tests; native Windows credential encryption tested with mock only.
+
+---
+
 # V4.8.7 – Unified Strategy Registry & Validation (Research Preview)
 
 Baseline frozen: V4.8.6 Web Lite / Validation. Hull, default P0, Risk State and entry/exit selection unchanged. Keep the previous ZIP for rollback.
@@ -15,3 +27,10 @@ Baseline frozen: V4.8.6 Web Lite / Validation. Hull, default P0, Risk State and 
 
 ## Remaining limitations
 - Actual partial TP 30/70 and 50/50 execution is still not implemented; existing partial reference is independent research only. No live order execution, order reconciliation, broker SL/TP, demo execution bridge, exchange mark-price/funding feed, independent holdout, full multi-asset test, or full scanner/forward/backtest parity. Stress UI not tested end-to-end or all historical scenarios replayed this release. Forward requires browser open; gaps and fold boundaries still differ. Strategy import transfers registry only, not existing localStorage history. Close-marked DD is diagnostic only, excludes intrabar excursions. No strategy declared Stable.
+
+## V4.9.0 – Demo Execution Pilot
+- Giữ thuật toán Backtest, Hull, Forward và dữ liệu Registry V4.8.7. Thêm lựa chọn Preview và thực thi Demo từ một chiến lược đã khóa, chung Q.candidate/plan/manage. Không thay đổi chiến lược giao dịch đã lưu.
+- Bridge chỉ host demo-fapi.binance.com, localhost, Origin + token, mặc định Preview, quyền thực thi phải bật bằng CLI và xác nhận riêng. Không nhận lệnh generic. Một chiến lược / một vị thế / 1x, tài khoản Demo riêng, one-way. Kiểm tra precision, minNotional, chênh giá, duplicate và không retry khi chưa rõ trạng thái.
+- Lệnh market, test order, SL/TP algo closePosition, thay stop xác nhận trước khi hủy stop cũ; đóng reduce-only khi đủ điều kiện, dừng nếu có sai lệch. Nhật ký sự kiện server, xuất JSON, so sánh tham chiếu Backtest/Forward/Demo.
+- Risk Pilot không hoàn toàn parity với Risk State 4.8: dùng delta ví Demo theo vốn phân bổ, 6% giảm risk, 12% dừng; không Shadow Recovery/MTM gate. Giá close nến từ nguồn public hiện có, lệnh gửi trễ hơn open giả định. Chưa có WebSocket user data, funding phân bổ từng lệnh, Partial TP, tự tiếp quản vị thế sau restart, đa tài sản, 24/7, OOS mới.
+- CẢNH BÁO: chưa chạy lệnh thực tế trên Binance Demo, chưa kiểm thử trực tiếp browser/GitHub. STOP/TP có thể không được endpoint Demo chấp nhận; nếu xảy ra, kiểm tra Binance ngay. Không tuyên bố Stable hay hoàn tất P0 toàn bộ.
