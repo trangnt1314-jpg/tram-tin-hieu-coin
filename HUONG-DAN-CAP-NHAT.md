@@ -1,3 +1,11 @@
+# V4.9.5.2 — Ổn định liên kết tab và báo lỗi dữ liệu
+
+- Trước khi cập nhật: xuất registry JSON, toàn bộ Forward JSON, CSV Backtest quan trọng. Giữ cùng tên miền/địa chỉ local và cùng hồ sơ trình duyệt; không xóa dữ liệu trang. Chưa có nhập lại toàn bộ nhật ký Forward hoặc đồng bộ cloud.
+- Upload Web Lite lên GitHub, giữ cấu trúc js/, không xóa data/ hoặc .github/. Kiểm tra Actions thành công, Ctrl+F5. Local Demo là gói riêng; giữ Bridge chỉ đọc, kiểm tra vị thế cũ trực tiếp trên Binance.
+- Mở Biểu đồ ETHUSDT 1h rồi Backtest: mã/thị trường được nhận; nếu đổi khung biểu đồ thì khung nghiên cứu tương ứng được nhận. Có thể chọn 1H+4H rõ ràng. Khi chạy mã khác và API xác minh thành công, chart đổi sang mã đó. Mở kết quả lưu là xem lịch sử, không đổi ngầm chart.
+- ONDO Futures: thử 720 ngày (1080 ngày bắt đầu trước niêm yết), không tự đổi phạm vi. Quan sát dòng trạng thái dưới mã và trong kết quả. Thiếu nến/HTTP lỗi: không chạy worker; gửi nội dung lỗi nếu vẫn không đạt.
+- Forward lịch sử chỉ xem/xuất; scanner vẫn là nghiên cứu legacy, chưa lấy M1–M5. Không dùng chúng để xác nhận chiến lược M1–M5. Data Center có nút Dùng mã / khung trên biểu đồ, không đổi phạm vi khi đồng bộ đang chạy.
+
 # Hotfix V4.9.5.1
 
 Cap nhat Web Lite len GitHub, giu nguyen cau truc thu muc. Ctrl+F5. Nhap ONDO, ETH, SOL, hoac cap USDT; app tu chuan hoa khi chay. Khong du nen: chon pham vi ngan hon neu muon, khong tu rut ngan. Local Demo chi dung tren may tinh; Forward/Demo van khoa.

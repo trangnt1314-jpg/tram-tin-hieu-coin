@@ -1,3 +1,11 @@
+# V4.9.5.2 — Workspace linkage and data diagnostics (stabilization step 1)
+
+- Simple Backtest now reads the chart symbol/market when opened; supported changed chart timeframes are inherited. Default 1H+4H comparison is explicit. A verified Backtest symbol updates chart context; a saved historical run retains its own context. No chart drawing or indicator logic changes.
+- Research header includes Scanner, Forward/Demo, Positions, Data Center; Data Center has an explicit use-chart-context button, blocked while daily sync or batch sync is active. Scanner labels its legacy rules as distinct from M1–M5. Reopening the same chart context preserves completed results.
+- Forward still intentionally frozen. Show saved state as historical, disable start/update/resume controls for paper sessions. Keep existing storage keys, registry and journal; no conversion of M1–M5 to old frozen strategy schema. Demo execution remains on research hold; use read-only Bridge. No cross-device sync, no automatic migration.
+- Public Binance preflight, HTTP diagnostics, per-page data counts and worker progress. No silent shortening, synthetic candles or BTC fallback. ONDO 1080-day history may be impossible because its Futures listing is 2024-01-20; 720 days is an explicit retry, subject to audit including warm-up.
+- Tests: 207 JS, 44 Python, Chromium offline simple UI, symbol/API fixtures, cross-tab ETH/SOL, scanner label, Data Center context, old Forward storage unchanged. No live exchange or actual profitability verification; no full engine parity or live scanner validation. This is a stabilization patch, not a complete all-tab rewrite.
+
 # V4.9.5.1 — Symbol Input Hotfix
 
 - Simple Backtest normalizes a base token or USDT pair (ONDO, ONDOUSDT, ONDO/USDT, ONDO-USDT) to the canonical symbol. No BTC fallback. Invalid syntax rejected; exchange/data errors surfaced with the selected symbol.
