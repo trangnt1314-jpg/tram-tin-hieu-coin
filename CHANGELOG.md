@@ -1,3 +1,11 @@
+# V4.9.5 — Simple Backtest / Five Methods
+
+- Default dedicated Backtest workspace has only market, USDT symbol, timeframe and UTC days; 1H+4H is default. Five predeclared, independent portfolio variants M1–M5 run on the same verified candles. No mutable chart or manual strategy settings are inherited. Original research workspace and archives remain under Nghiên cứu nâng cao.
+- M1 uses existing Hull HMA55 Flip/Continuation with fixed structural/Bollinger SL/TP (P6); M2 requires alignment with closed higher-timeframe Supertrend; M3 rejects COMPRESSION and projected entry/exit costs greater than 20% of the reference TP distance; M4 uses P4 on the original Entry; M5 combines M2/M3/P4. The 20% cost threshold is a predeclared research hypothesis, not calibrated or proven. Existing Risk State, candle-close/next-open entry, fold boundary exits and common cost settings remain. No live execution.
+- In the simplified research presets, remove premature same-direction simulated-trade exclusion before the portfolio Risk Gate; actual portfolio replay still enforces one position. Advanced/legacy runs retain old candidate behavior. This change does not fully unify Forward/Demo engines.
+- Both requested timeframes must pass the strict data audit before the first method runs; pinned UTC cutoff, worker revalidation, no partial results, no fake candles. Each completed group has 5 or 10 rows; charts, selected-row KPIs and direction split, closed-trade equity, CSV with full configuration, 20-run local browser archive. No independent holdout selection, automatic promotion or trading.
+- Tests: 205 Node, 44 Python, Chromium simple workspace/advanced regression using mocked network/workers, plus real engine synthetic candle tests. Actual Binance history, profitability, Windows and full Demo lifecycle not verified.
+
 # V4.9.3 — Visual Backtest Research
 
 - Dedicated dark Backtest workspace: left filters, six KPI cards, signed comparison bars, LONG/SHORT donut, sortable comparison table, actual equity curve and Data Quality.

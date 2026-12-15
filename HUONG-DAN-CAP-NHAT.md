@@ -1,18 +1,17 @@
-# V4.9.4 — Strategy Research Center
+# V4.9.5 — Backtest đơn giản
 
 ## Cập nhật
-- Web Lite: giải nén, upload đúng nội dung gói vào GitHub, giữ cấu trúc `js/`, giữ data/ và .github/ đang có. Không upload Local Demo. Commit `MIN Trading Coin V4.9.4 Strategy Research Center`. Kiểm tra Actions, sau khi deploy nhấn Ctrl+F5.
-- Local Demo: sao lưu, kiểm tra vị thế/SL trên Binance và dừng Bridge cũ an toàn; giải nén vào thư mục Local V4.9.3 (hoặc thư mục dự phòng), bấm START_DEMO.bat. Key mã hóa Windows vẫn do Bridge 4.9.1 quản lý. Forward/Demo mới vẫn tạm khóa.
+- Web Lite: giải nén và upload toàn bộ nội dung vào GitHub, giữ cấu trúc `js/`, không xóa `data/` hoặc `.github/` hiện có. Commit `MIN Trading Coin V4.9.5 Simple Backtest`; kiểm tra Actions, sau deploy nhấn Ctrl+F5. Không upload gói Local Demo.
+- Local Demo: sao lưu; kiểm tra vị thế/SL trên Binance trước khi dừng Bridge cũ. Giải nén vào thư mục local, bấm START_DEMO.bat. Key mã hóa Windows vẫn do Bridge V4.9.1 quản lý. Forward/Demo thực thi mới vẫn khóa, không chạy START_DEMO_ORDERS.bat.
 
-## Sử dụng
-1. Vào 02 · Backtest Research, chọn Futures, BTCUSDT, 1H, 1080 ngày. Chọn **Tự động so sánh phương pháp**. Bấm Chạy Backtest; nếu đổi mã cần chờ nến biểu đồ rồi bấm lại.
-2. Data Quality phải đạt. Nếu thiếu nến, không chạy và không tạo kết quả. Sau khi chạy nền, bộ nghiên cứu lần lượt chạy 21 biến thể Futures (19 Spot): S0/P0; SHORT Flip thuận xu hướng, Continuation, Runner cũ; LONG-only, SHORT-only (Futures); S1–S7; P1–P6; S3/P4 và S7/P4. Dùng cùng nến, Hull, chi phí, vốn/risk hiện hành; các biến thể đều xuất phát từ S0/P0, không tự chọn phương án thắng hoặc thay đổi cấu hình nguồn. Các tổ hợp được định trước, không phải kết quả tối ưu ngoài mẫu độc lập.
-3. Có tiến độ từng biến thể và nút Dừng. Chỉ tự lưu sau khi cả chuỗi hoàn thành; kết quả từng bước chưa hoàn thành không được xuất/xếp hạng tự động. Khi đổi cấu hình, phiên chạy cũ bị hủy. Chạy có thể lâu với nhiều nến.
-4. Chọn một dòng để xem KPI và LONG/SHORT; đổi chỉ tiêu hoặc sắp xếp bảng. Dữ liệu thiếu hiện —. Chọn chế độ Một chiến lược đã chọn nếu chỉ muốn kiểm thử thủ công; mở Cài đặt chiến lược thủ công để chọn Gate/S/P. Gate là kiểm định; với Hull hiện tại không bảo đảm thay đổi danh mục. S2 là dùng 25% rủi ro cơ sở, không phải giảm 25%. Cấu hình nâng cao mở các điều khiển Engine hiện có ngay trong Backtest.
-5. Kho kết quả lưu tối đa 40 lần chạy trong trình duyệt theo origin. Tự động lưu nhóm Auto hoàn thành; các nhóm khác dùng Lưu nhóm đang xem. Xuất JSON để sao lưu; nếu đầy, xuất rồi xóa bớt. Chưa hỗ trợ nhập JSON trở lại, đồng bộ đám mây hoặc nhập báo cáo phiên bản cũ. Không chứa API Key. Khi xóa dữ liệu trình duyệt, kho có thể mất.
-6. Để so sánh 1H/4H: chạy lần lượt trong cùng ngày UTC và cùng cấu hình; chọn lần chạy trong Kho kết quả. Chỉ ghép những bản ghi cùng phiên bản, nhóm, mã, thị trường, ngày UTC và cấu hình nền (trừ đặc trưng khung thời gian), cùng thời lượng Train/Test. Không cộng các danh mục, không xếp hạng chéo nếu khác điều kiện. Chưa có nút chạy cả hai khung một lần.
-7. Xuất bảng CSV có cấu hình nền và patch của nghiên cứu tự động; CSV từng lệnh và ZIP kiểm chứng vẫn nằm trong chi tiết Engine. Các báo cáo cũ không tự xuất hiện trong kho.
+## Cách dùng
+1. Vào **02 · Backtest** trong sidebar (không phải phần nghiên cứu phụ trên Biểu đồ).
+2. Chọn BTCUSDT, Futures, 1H + 4H, 1080 ngày. Chỉ một nút **Chạy Backtest**. Có thể chọn 15m, 1H hoặc 4H riêng.
+3. Engine kiểm tra cả hai bộ nến trước khi chạy; thiếu nến, API lỗi hoặc phạm vi khác nhau thì dừng. Không hiển thị/xuất kết quả một phần. Dữ liệu đã kiểm tra cũng được kiểm tra lại trong worker.
+4. Năm phương pháp: M1 Hull cơ bản (P6 SL/TP cố định theo cấu trúc/Bollinger), M2 M1 + cùng hướng Supertrend khung lớn, M3 M1 + không COMPRESSION + phí dự kiến không quá 20% khoảng giá từ Entry tới TP, M4 Entry M1 + P4 bảo vệ lãi, M5 M2 + M3 + P4. Hull HMA55, 100 USDT, risk 1%, đòn bẩy 1x, phí mỗi chiều 0,05%, slippage/funding giả định 0. Train 180 ngày, Test 90 ngày; 240 nến warm-up. Risk State chung, Entry nến kế tiếp. Đóng lệnh cuối cửa sổ nghiên cứu vẫn áp dụng theo Engine. Ngưỡng M3 là giả thuyết chưa tối ưu. Spot chỉ LONG.
+5. Bấm dòng kết quả để xem KPI/đường vốn/lý do phương pháp. Bảng theo khung, không cộng lãi các phương án. Drawdown theo lệnh đóng, không phải MTM. Net cao nhất chỉ là thống kê trong mẫu nghiên cứu, không phải khuyến nghị hoặc đạt Forward.
+6. Lưu tối đa 20 nhóm hoàn thành trong browser, mở lại trong Kho kết quả đã hoàn thành, xuất CSV kèm cấu hình. Chưa đồng bộ giữa thiết bị; xóa dữ liệu trình duyệt có thể mất kho. Các kết quả V4.9.4 vẫn ở Nghiên cứu nâng cao; không ghép với M1–M5.
+7. Nghiên cứu nâng cao giữ nhóm S0–S7, P0–P6, Gate và cấu hình cũ. Chế độ chính không sử dụng các cài đặt này. Chỉ mở khi cần đối chứng chi tiết.
 
 ## Giới hạn
-- Đây là bản cải thiện quy trình nghiên cứu, không sửa thuật toán Entry/Risk/Exit và không xác nhận chiến lược 1H đã có lời. Chưa có holdout độc lập sau chọn phương pháp, chưa đánh giá dữ liệu Binance thực tế, không mở lại Forward/Demo mới.
-- Kiểm thử Node và Python trên môi trường phát triển; Chromium ngoại tuyến với worker/storage giả lập, không kiểm thử Binance/Windows trực tiếp. Bridge vẫn là 4.9.1.
+Chưa chạy Binance thực tế, chưa chứng minh lợi nhuận, chưa có holdout độc lập, chưa hợp nhất hoàn toàn Engine Forward/Demo. Kiểm thử trên nến tổng hợp và Chromium với dữ liệu/worker giả lập, không phải kết quả giao dịch. Chưa xác minh Windows trực tiếp.
