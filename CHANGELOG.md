@@ -1,3 +1,12 @@
+# V4.9.3 — Visual Backtest Research
+
+- Dedicated dark Backtest workspace: left filters, six KPI cards, signed comparison bars, LONG/SHORT donut, sortable comparison table, actual equity curve and Data Quality.
+- Select Gate, P0–P6 portfolio, S0–S7/Exit portfolio, Entry portfolio or current account. Clicking a result row synchronizes KPIs and direction chart. Gate uses R; independent portfolio comparisons use USDT and percent DD; no aggregation across alternatives.
+- Actual results only. Empty/failed/unverified data remains blank (—); no synthetic candles or backtest figures. Missing ratios remain missing even when count is zero.
+- CSV comparison export includes version, symbol, timeframe, market, UTC range and metric units. Detailed historical research, trade CSV and validation ZIP remain available under expandable section.
+- Fix visible app release label. Core engine, data center, Demo Bridge, Windows key vault and research hold unchanged. No newly authorized Forward/Demo execution.
+- Offline browser testing with synthetic fixture isolated from delivered app; live Binance historical data and Windows operations not revalidated.
+
 # V4.9.2 – Data Integrity / Calendar Backtest
 
 - Crypto Backtest, Scanner and Workbench now use UTC calendar ranges of 360/720/1080/1800 days, ending at the latest completed UTC day, plus 240 main warm-up candles and HTF warm-up. Walk-forward train 180 days / test 90 days.
