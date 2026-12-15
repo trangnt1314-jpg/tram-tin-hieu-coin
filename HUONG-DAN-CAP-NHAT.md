@@ -1,3 +1,7 @@
+# Hotfix V4.9.5.1
+
+Cap nhat Web Lite len GitHub, giu nguyen cau truc thu muc. Ctrl+F5. Nhap ONDO, ETH, SOL, hoac cap USDT; app tu chuan hoa khi chay. Khong du nen: chon pham vi ngan hon neu muon, khong tu rut ngan. Local Demo chi dung tren may tinh; Forward/Demo van khoa.
+
 # V4.9.5 — Backtest đơn giản
 
 ## Cập nhật

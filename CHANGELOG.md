@@ -1,3 +1,9 @@
+# V4.9.5.1 — Symbol Input Hotfix
+
+- Simple Backtest normalizes a base token or USDT pair (ONDO, ONDOUSDT, ONDO/USDT, ONDO-USDT) to the canonical symbol. No BTC fallback. Invalid syntax rejected; exchange/data errors surfaced with the selected symbol.
+- Input shows the normalized pair on run. For unavailable/insufficient history, keep strict data audit and suggest explicit shorter range; never silently shorten or synthesize candles. Existing M1–M5, fees, data loader and Demo hold unchanged. Browser archive preserved; CSV records original run version.
+- 206 Node tests, 44 Python tests, offline Chromium symbol propagation / 10 runs / data failure test. No live Binance availability or profitability verification.
+
 # V4.9.5 — Simple Backtest / Five Methods
 
 - Default dedicated Backtest workspace has only market, USDT symbol, timeframe and UTC days; 1H+4H is default. Five predeclared, independent portfolio variants M1–M5 run on the same verified candles. No mutable chart or manual strategy settings are inherited. Original research workspace and archives remain under Nghiên cứu nâng cao.
