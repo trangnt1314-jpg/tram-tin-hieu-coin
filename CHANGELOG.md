@@ -51,3 +51,10 @@ Baseline frozen: V4.8.6 Web Lite / Validation. Hull, default P0, Risk State and 
 - Lệnh market, test order, SL/TP algo closePosition, thay stop xác nhận trước khi hủy stop cũ; đóng reduce-only khi đủ điều kiện, dừng nếu có sai lệch. Nhật ký sự kiện server, xuất JSON, so sánh tham chiếu Backtest/Forward/Demo.
 - Risk Pilot không hoàn toàn parity với Risk State 4.8: dùng delta ví Demo theo vốn phân bổ, 6% giảm risk, 12% dừng; không Shadow Recovery/MTM gate. Giá close nến từ nguồn public hiện có, lệnh gửi trễ hơn open giả định. Chưa có WebSocket user data, funding phân bổ từng lệnh, Partial TP, tự tiếp quản vị thế sau restart, đa tài sản, 24/7, OOS mới.
 - CẢNH BÁO: chưa chạy lệnh thực tế trên Binance Demo, chưa kiểm thử trực tiếp browser/GitHub. STOP/TP có thể không được endpoint Demo chấp nhận; nếu xảy ra, kiểm tra Binance ngay. Không tuyên bố Stable hay hoàn tất P0 toàn bộ.
+
+## V4.9.4 — Strategy Research Center
+- Gom cài đặt Backtest vào workspace; lựa chọn tự động hoặc thủ công. Đổi Gate thành kiểm định chất lượng; sửa S2 = dùng 25% rủi ro cơ sở.
+- Kế hoạch nghiên cứu tuần tự cố định 21 biến thể Futures / 19 Spot, cùng nến xác minh và cấu hình nền; không tự áp dụng chiến lược. Kết quả Auto chỉ tự lưu/xuất sau hoàn tất. Không có holdout độc lập sau lựa chọn.
+- Kho kết quả localStorage tối đa 40 lần, xuất JSON và xóa từng lần; đối chiếu 1H/4H khi UTC, nhóm, phiên bản và cấu hình tương thích. Chưa hỗ trợ import hoặc Cloud.
+- Giữ nguyên Engine và Bridge; giữ Data Integrity và research hold V4.9.2. Không tuyên bố hiệu quả giao dịch mới.
+- Test: 200 Node, 44 Python, hai Chromium fixture ngoại tuyến (worker/storage giả lập cho chuỗi Auto).
