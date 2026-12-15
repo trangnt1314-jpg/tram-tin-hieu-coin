@@ -1,3 +1,13 @@
+# V4.9.6 — Data & Backtest Reliability (giai đoạn 1)
+
+- Baseline V4.9.5.2: 207/207 Node tests. Giữ M1–M5 và cấu hình nền, khóa Forward/Demo; không di chuyển/xóa kho kết quả và Registry cũ.
+- Crypto history dùng namespace `verified496|market|symbol|tf`, giữ cache legacy riêng; kiểm tra raw OHLCV và timestamp trước Map, đối chiếu trùng giữa API/cache, transaction read/validate/write cho cache strict. Conflict lưu mẫu hai bản ghi và cách ly tại timestamp; không dùng lại khi còn xung đột. Xóa cache chỉ sau khi xác minh nguồn dữ liệu; cache không chứa Forward/Registry.
+- Data Quality: số nến cache/API, số trang, lỗi tải, thiếu/trùng/conflict, OHLCV, thời điểm; lưu báo cáo gần nhất tối đa 60 series trên trình duyệt. Không phải lịch sử nguồn theo từng nến hoặc cross-provider audit; cache hit chưa tái đối chiếu trực tiếp Binance.
+- M1–M5 có MTM DD theo giá đóng nến và chi phí thoát giả định; thiếu dữ liệu mark thì hiển thị —. Closed DD vẫn giữ riêng. Không phải mark price sàn, không phải intrabar max DD, chưa dùng MTM để điều khiển risk gate.
+- Stress tùy chọn: rerun đầy đủ danh mục với slippage 0,02%, 0,05%, 0,10% mỗi chiều riêng biệt, Futures thêm kịch bản funding debit 0,01%/8h giả định (giá trị danh nghĩa tại entry, không phải lịch sử). Baseline phí 0,05% mỗi chiều; slippage/funding 0. Funding lịch sử, spread, thanh khoản thực tế chưa hoàn thành.
+- Nếu SL/TP cùng chạm trong nến và open nằm giữa hai mức: ưu tiên SL. Nếu open vượt TP: TP tại mức mục tiêu (không nhận giá tốt hơn), trừ khi pending exit đã ưu tiên tại open. Gap SL khớp open. Không dùng dữ liệu tương lai.
+- Chưa có independent holdout, Scanner vẫn legacy; chưa hợp nhất Engine Forward/Demo. Không kết luận chiến lược sinh lời hoặc đủ điều kiện giao dịch. Không chạy live Binance.
+
 # V4.9.5.2 — Workspace linkage and data diagnostics (stabilization step 1)
 
 - Simple Backtest now reads the chart symbol/market when opened; supported changed chart timeframes are inherited. Default 1H+4H comparison is explicit. A verified Backtest symbol updates chart context; a saved historical run retains its own context. No chart drawing or indicator logic changes.

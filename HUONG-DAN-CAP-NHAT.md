@@ -1,3 +1,12 @@
+# V4.9.6 — Hướng dẫn cập nhật và kiểm chứng
+
+1. Sao lưu kết quả Backtest, Forward JSON, Registry, dữ liệu cá nhân. Giữ bản 4.9.5.2 làm dự phòng.
+2. Chỉ upload Web Lite lên GitHub; Local Demo giải nén riêng trên máy. Ctrl+F5. Không upload key hoặc dữ liệu cá nhân.
+3. Vào Biểu đồ chọn mã, mở Backtest: kiểm tra mã đã đồng bộ. Chọn BTCUSDT Futures 1H + 4H, 1080 ngày. Chạy baseline M1–M5 trước. Cache strict mới sẽ tải lại nến lần đầu, cache cũ vẫn giữ.
+4. Nếu dữ liệu không đạt, đọc Chất lượng dữ liệu. Không giảm phạm vi tự động. Nếu conflict: kiểm tra nguồn, sau khi sao lưu/đối chiếu mới dùng Xóa toàn bộ kho nến để xóa cache và cách ly, tải lại. Không xóa dữ liệu trình duyệt toàn bộ.
+5. Bấm dòng kết quả xem MTM DD (theo giá đóng nến), khác DD đóng lệnh. Có thể bật Stress chi phí và chạy lại; Futures 25 lượt mỗi khung (5 baseline + 20 stress), Spot 20 lượt mỗi khung. Stress funding giả định, không phải funding lịch sử. Xuất CSV có MTM và stress JSON. Bản lưu cũ thiếu chỉ số mới sẽ hiện —.
+6. Giữ Forward/Demo tạm khóa; chưa đưa chiến lược vào giao dịch. Bộ lọc chưa đồng nhất M1–M5.
+
 # V4.9.5.2 — Ổn định liên kết tab và báo lỗi dữ liệu
 
 - Trước khi cập nhật: xuất registry JSON, toàn bộ Forward JSON, CSV Backtest quan trọng. Giữ cùng tên miền/địa chỉ local và cùng hồ sơ trình duyệt; không xóa dữ liệu trang. Chưa có nhập lại toàn bộ nhật ký Forward hoặc đồng bộ cloud.
