@@ -7,4 +7,19 @@ function normalizeSymbol(value){const v=String(value??'').trim().toUpperCase();c
 function request(market,symbol,tf,days,now){symbol=normalizeSymbol(symbol);const end=Math.floor(now/DAY)*DAY;const frames=tf==='both'?['1h','4h']:[tf];return {version:'4.9.6',market,symbol,days,start:end-days*DAY,end,frames,plans:frames.map(t=>({tf:t,cases:plan(market,t,days,end)}))};}
 function stressCases(opt){return [0.0002,0.0005,0.001].map(slippage=>({id:'SLIP'+(slippage*100).toFixed(2),opt:{...opt,slippage}})).concat(opt.derivative?[{id:'FUND-EST',opt:{...opt,fundingRate:0.0001}}]:[]);}
 function complete(req,rows){return rows.length===req.frames.length*methods.length&&req.frames.every(tf=>methods.every(([id])=>rows.filter(r=>r.tf===tf&&r.id===id).length===1));}
-return {methods,plan,request,complete,normalizeSymbol,stressCases};});
+// Draft handoff only. Never register these in the legacy executable registry.
+const draftSchema='coin-research-draft-496-v1';
+const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+function draft(req,row,proof){
+ if(req?.version!=='4.9.6'||!row||!req.frames?.includes(row.tf)||req.symbol!==normalizeSymbol(req.symbol)||req.start!==req.end-req.days*DAY)throw Error('Cần kết quả V4.9.6 đúng mã và phạm vi; hãy chạy lại Backtest.');
+ const c=plan(req.market,row.tf,req.days,req.end).find(x=>x.id===row.id);if(!c||!row.opt)throw Error('Thiếu cấu hình phương pháp');
+ const o=row.opt,{calendar492:cal,...base}=o;
+ if(stable(base)!==stable(c.opt)||!cal||cal.start!==req.start||cal.end!==req.end||cal.days!==req.days||cal.trainBars!==180*DAY/o.ms||cal.testBars!==90*DAY/o.ms||cal.warmup!==240||cal.main?.count!==req.days*DAY/o.ms+240||cal.main?.end!==req.end||cal.main?.step!==o.ms||cal.main?.start!==req.end-cal.main.count*o.ms||cal.higher?.step!==o.hms||cal.higher?.end!==req.end||cal.higher?.count!==Math.ceil((req.end-cal.main.start)/o.hms)+240||cal.higher?.start!==req.end-cal.higher.count*o.hms)throw Error('Cấu hình hoặc lịch kiểm thử không khớp preset.');
+ if(proof?.status!=='ok'||!Array.isArray(proof.rows)||proof.rows.length!==2||![[row.tf,cal.main.count],[o.ht,cal.higher.count]].every(([label,count])=>proof.rows.some(x=>x.label===label&&x.count===count&&x.actual===count)))throw Error('Thiếu bằng chứng đủ nến của lần chạy; hãy Backtest lại.');
+ const number=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
+ if(!Number.isInteger(row.n)||row.n<=0||number(row.net)===null)throw Error('Không có lệnh hoặc thiếu kết quả, chưa thể lưu cấu hình.');
+ return {schema:draftSchema,engineVersion:req.version,symbol:req.symbol,market:req.market,tf:row.tf,method:row.id,name:c.name,description:c.description,start:req.start,end:req.end,days:req.days,opt:JSON.parse(JSON.stringify(o)),proof:{status:'ok',rows:proof.rows.map(x=>({label:x.label,count:x.count,actual:x.actual}))},metrics:{net:row.net,dd:number(row.dd),mtmDD:number(row.mtmDD),pf:row.pf===Infinity||row.pf==='∞'?'∞':number(row.pf),win:number(row.win),n:row.n,long:number(row.long),short:number(row.short)},status:'DRAFT',holdout:false,executionEnabled:false};
+}
+function validateDraft(x){if(x?.schema!==draftSchema||x.status!=='DRAFT'||x.executionEnabled!==false||x.holdout!==false)throw Error('Không phải cấu hình nghiên cứu chờ kiểm định.');return draft({version:x.engineVersion,market:x.market,symbol:x.symbol,frames:[x.tf],days:x.days,start:x.start,end:x.end},{...x.metrics,id:x.method,tf:x.tf,opt:x.opt},x.proof);}
+function draftKey(x){return [x.engineVersion,x.market,x.symbol,x.tf,x.method,x.start,x.end].join('|');}
+return {methods,plan,request,complete,normalizeSymbol,stressCases,draft,validateDraft,draftKey};});

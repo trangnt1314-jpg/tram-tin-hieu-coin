@@ -1,3 +1,7 @@
+## V4.9.6.1 — Bàn giao cấu hình nghiên cứu
+
+Chọn một dòng M1–M5 trong kết quả Backtest V4.9.6 đã hoàn tất, có lệnh và đủ nến chính/khung lớn. Bấm **Lưu cấu hình Forward / Demo** dưới chi tiết. Mở Forward / Demo để xem kho cấu hình chờ kiểm định; có thể xuất JSON từ Web và nhập vào Local. Không ghi đè bản lưu cùng phạm vi nếu kết quả khác. Không nhập vào Strategy Registry legacy. Không tạo phiên Forward, không bật Demo execution. Cấu hình cũ trước V4.9.6 cần chạy lại. Dữ liệu nhập JSON không được xem là đã kiểm chứng độc lập. Không thay đổi Engine, API Key hoặc lịch sử Forward.
+
 # V4.9.6 — Data & Backtest Reliability (giai đoạn 1)
 
 - Baseline V4.9.5.2: 207/207 Node tests. Giữ M1–M5 và cấu hình nền, khóa Forward/Demo; không di chuyển/xóa kho kết quả và Registry cũ.
