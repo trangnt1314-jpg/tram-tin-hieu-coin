@@ -1,3 +1,14 @@
+# V5.0.1 – Hướng dẫn
+
+1. Sao lưu dữ liệu và giữ V5.0.0 dự phòng. Upload Web Lite lên GitHub, giữ nguyên cấu trúc js/, Ctrl+F5. Local Validation giải nén riêng.
+2. Backtest → chọn mã/khung (ưu tiên nghiên cứu 15m, 30m, 1h), 360 ngày → Chạy Backtest. Tự chạy A/B/C lần lượt trên cùng nến. Thiếu nến dừng cả lượt. Dừng có hiệu lực ở ranh giới giữa các phép tính; không hủy giữa vòng tính JS đồng bộ.
+3. Chọn dòng A/B/C để xem đường vốn, nhật ký, phí, DD và xuất CSV lệnh riêng. Phương pháp C dùng các bậc khóa ghi trong CHANGELOG, không cần chỉnh thêm.
+4. Lưu cấu hình Forward/Demo → mở tab Forward/Demo → xuất JSON; ở Local nhập JSON V5.0.1. Cấu hình nhập là bản nháp chưa kiểm chứng, không dùng chỉ số do JSON khai báo. Không thay thế kho phiên cũ. Forward/Demo vẫn khóa, chỉ chạy START_DEMO.bat nếu cần đọc tài khoản.
+
+# V5.0.0 Intraday Pilot
+
+Back up legacy browser data first. Upload WEB LITE only to GitHub; LOCAL package only on PC. Hard refresh. Backtest → Hull Intraday → choose coin/timeframe (15m or 30m suggested for research), 360 days → run. SL is provisional; 1:1.5 is gross price distance, not guaranteed after costs. 4H remains selectable and follows chart context. Use Nghiên cứu M1–M5 cũ for prior workflows. Saving creates a research draft, not an executable strategy. No auto execution; do not use orders mode.
+
 ## V4.9.6.1 — Bàn giao cấu hình nghiên cứu
 
 Chọn một dòng M1–M5 trong kết quả Backtest V4.9.6 đã hoàn tất, có lệnh và đủ nến chính/khung lớn. Bấm **Lưu cấu hình Forward / Demo** dưới chi tiết. Mở Forward / Demo để xem kho cấu hình chờ kiểm định; có thể xuất JSON từ Web và nhập vào Local. Không ghi đè bản lưu cùng phạm vi nếu kết quả khác. Không nhập vào Strategy Registry legacy. Không tạo phiên Forward, không bật Demo execution. Cấu hình cũ trước V4.9.6 cần chạy lại. Dữ liệu nhập JSON không được xem là đã kiểm chứng độc lập. Không thay đổi Engine, API Key hoặc lịch sử Forward.

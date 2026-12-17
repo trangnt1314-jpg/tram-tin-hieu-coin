@@ -1,3 +1,19 @@
+# V5.0.1 – Hull Intraday Exit Comparison
+
+- Một lần tải nến, ba danh mục độc lập A/B/C. Cùng HMA55, tín hiệu nến đóng, Open nến sau, SL ban đầu ATR14 SMA × 1,5, 100 USDT, 1% rủi ro dự kiến gồm phí, 1x, 0,05% mỗi chiều. Funding/slippage = 0 giả định.
+- A: TP cố định 1,5R; B: không TP cố định, thoát tại Open sau khi Hull đổi hướng; C: như B, thêm stop bảo vệ. Stop đang có hiệu lực được ưu tiên khi gap. B/C có thể đảo vị thế tại Open nếu Entry đối hướng hợp lệ. Không bắt buộc đóng cuối ngày; vị thế cuối kỳ không ép đóng.
+- C: ngưỡng R gộp theo close đã xác nhận 0,5/0,75/1/1,5/2/3/4/5+; khóa R ròng dự kiến sau phí tương ứng 0/0,25/0,5/1/1,5/2/2,75/70% R gộp. Stop chỉ siết, áp dụng từ nến kế, không đặt vượt giá đóng, gap có thể khớp xấu hơn. Không dùng high/low để giả định đã dời SL trong nến.
+- Bảng, thanh lợi nhuận âm/dương, KPI và chi tiết theo dòng chọn. Avg R/lệnh sau phí, thời gian giữ ước tính theo nến, số lệnh từng đóng nến đạt 0,5R gộp nhưng cuối cùng lỗ ròng. B/C RR thực tế biến động, không có TP cố định. Chỉ tiêu lệnh đóng riêng với vốn MTM theo close; không dùng mark price hoặc intrabar DD.
+- Lưu đúng phương pháp vào cùng kho draft Intraday, giữ V5.0.0 cũ, xuất/nhập JSON V5.0.1; import kiểm tra cấu hình, bỏ chỉ số chưa xác minh. Không kích hoạt Forward/Demo. Không đổi chart, Data Center, Bridge hoặc M1–M5 cũ. Chưa kiểm chứng trực tiếp Binance/TradingView, chưa holdout độc lập.
+
+# V5.0.0 – Hull Intraday Pilot
+
+- New default Intraday research: HMA 55 close / HULL[2], flip-only; optional state-entry comparison while flat. Both are fixed-bracket extensions, not exact Pine reversal strategy.
+- Provisional SL = 1.5 × SMA of 14 true ranges at signal; TP = 1.5 × SL distance from next-open fill, 0.05% fee each side, capital 100, max planned risk 1% incl fees, exposure 1x. No trailing, BE, legacy filters or forced day-end exit; final open positions marked separately. Gaps may exceed planned risk.
+- Strict V4.9.6 candle service preserved; full calendar range, 240 warm-up candles, no invented candles. No parameter fitting or independent holdout.
+- Intraday draft saved separately, export JSON only; Forward / Demo execution remains disabled. Legacy M1–M5 and old history preserved.
+- Tests: 223 Node tests, 44 Python tests, new Chromium flow offline with synthetic candles. No live Binance, TradingView parity or Windows tests.
+
 ## V4.9.6.1 — Bàn giao cấu hình nghiên cứu
 
 Chọn một dòng M1–M5 trong kết quả Backtest V4.9.6 đã hoàn tất, có lệnh và đủ nến chính/khung lớn. Bấm **Lưu cấu hình Forward / Demo** dưới chi tiết. Mở Forward / Demo để xem kho cấu hình chờ kiểm định; có thể xuất JSON từ Web và nhập vào Local. Không ghi đè bản lưu cùng phạm vi nếu kết quả khác. Không nhập vào Strategy Registry legacy. Không tạo phiên Forward, không bật Demo execution. Cấu hình cũ trước V4.9.6 cần chạy lại. Dữ liệu nhập JSON không được xem là đã kiểm chứng độc lập. Không thay đổi Engine, API Key hoặc lịch sử Forward.
