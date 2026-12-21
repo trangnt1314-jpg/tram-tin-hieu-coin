@@ -1,3 +1,19 @@
+# Cập nhật V5.0.3 – Hull đa khung
+
+1. Sao lưu các cấu hình JSON và phiên Forward/Demo quan trọng; giữ bản V5.0.2. Nếu còn vị thế Demo, kiểm tra và quản lý trên sàn trước khi dừng Bridge. Không xóa cache/localStorage.
+2. Giải nén Web Lite, upload toàn bộ file và thư mục js vào repository như cũ; không upload Local & Validation. Sau khi GitHub Pages cập nhật, Ctrl+F5, kiểm tra tiêu đề V5.0.3. Local dùng ZIP Local & Validation, không thay đổi API Key DPAPI đã lưu.
+3. Vào Backtest, nhập ARB (ARBUSDT), Futures, 1H, chọn đúng số ngày đã chạy trước. Tích **So sánh thêm Hull khung lớn** và chạy. Bảng 6 dòng A/B/C gốc và A/B/C lọc Hull 4H. Đổi 15m/30m để đối chứng, cùng phạm vi ngày nếu đủ lịch sử. 4H dùng Hull 1D.
+4. So sánh lợi nhuận ròng, MTM DD, PF, số lệnh, phí và thời gian giữ; chọn dòng cụ thể để xem số Entry bị lọc và xuất CSV. Không coi lãi lịch sử là bằng chứng đủ cho giao dịch.
+5. Lưu cấu hình của dòng đã chọn, mở Forward/Demo để xuất JSON. Cấu hình MTF có schema 503; nháp 501 được giữ nguyên. Forward/Demo vẫn khóa.
+6. Thiếu dữ liệu chính/khung lớn phải dừng, không tự điền. Nếu muốn thử khoảng ngắn hơn, chọn lại một cách chủ động. Khi bỏ checkbox, chỉ chạy ba phương pháp gốc.
+
+# V5.0.2 – Cập nhật
+
+1. Sao lưu Forward JSON, các cấu hình quan trọng và journal Demo; nếu có vị thế cũ, đối chiếu sàn trước khi dừng Bridge. Không xóa storage/vault. Giữ phiên bản V5.0.1 dự phòng.
+2. WEB LITE: upload đúng ZIP giải nén lên GitHub, giữ cấu trúc js/, không xóa data/. Ctrl+F5. LOCAL & VALIDATION: giải nén riêng, dùng START_DEMO.bat; không upload Local. Cập nhật cả Local để có sửa archive phiên Demo đã dừng. Không chạy chế độ ORDERS.
+3. Mở Forward/Demo → chọn Forward Test hoặc Binance Demo. Xóa cấu hình chỉ xóa nháp đã chọn. Dừng phiên Forward → xuất JSON nếu cần → Xóa phiên (chỉ phiên trống). Demo → đồng bộ → dừng mở lệnh → khi tài khoản trống mới lưu trữ phiên. Không xóa nhật ký Demo. Khi không xác minh được tài khoản, thao tác bị chặn.
+4. Backtest không đổi thuật toán. A/B/C vẫn chưa nối Forward/Demo; nút tạo phiên mới chưa mở khóa.
+
 # V5.0.1 – Hướng dẫn
 
 1. Sao lưu dữ liệu và giữ V5.0.0 dự phòng. Upload Web Lite lên GitHub, giữ nguyên cấu trúc js/, Ctrl+F5. Local Validation giải nén riêng.

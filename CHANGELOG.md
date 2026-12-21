@@ -1,3 +1,18 @@
+# V5.0.3 – Hull Multi-Timeframe Comparison
+
+- Một checkbox **So sánh thêm Hull khung lớn**, mặc định tắt. Tắt: 3 lượt A/B/C gốc; bật: 6 lượt đối chứng trên cùng bộ nến khung Entry, vốn và chi phí. Không thêm chỉ báo, không thay đổi cách thoát lệnh A/B/C.
+- Khung Entry → Hull xu hướng: 5m→1h; 15m/30m/1h→4h; 4h→1d. HMA55 so với HULL[2], chỉ dùng nến lớn có close timestamp <= thời điểm đóng nến tín hiệu. LONG cần hướng tăng, SHORT cần hướng giảm; bằng nhau thì loại. Chỉ lọc Entry, không chặn Exit/SL/TP; không tự chờ lại tín hiệu bị loại.
+- Dùng DataCenter strictHistory với 240 nến warm-up khung lớn ngoài phạm vi nến khung nhỏ. Nếu thiếu, lỗi hoặc xung đột dữ liệu khung nào khi bật đối chứng, dừng cả phép so sánh. Không xuất kết quả một phần, không tự rút ngắn phạm vi.
+- Kết quả có cột xu hướng lớn, thống kê Entry bị lọc, CSV có metadata filter/khung lớn/phạm vi/engine. Kho cấu hình giữ nháp 501 không lọc, thêm schema 503 cho cấu hình MTF; JSON phải khớp cấu hình chuẩn. Nhập JSON không xác nhận các chỉ số bên ngoài. Không tự đổi/xóa lịch sử Forward/Demo, không mở khóa thực thi.
+- Kiểm thử: 234 Node, 45 Python; đối chiếu toàn bộ output A/B/C không lọc với V5.0.2 trên fixture; Chromium kiểm tra luồng cơ sở, MTF, nhập JSON và quản lý phiên. Dữ liệu kiểm thử giả lập, không phải kết quả Binance. Chưa đối chiếu TradingView, chưa holdout, funding/slippage vẫn giả định 0; SL ATR14 SMA ×1,5 giữ nguyên. Không cam kết bộ lọc có lãi.
+
+# V5.0.2 – Forward / Demo Workspace
+
+- Tách màn hình Forward Test và Binance Demo; kho Hull A/B/C nằm trên, M1–M5/Registry cũ nằm trong mục mở rộng. Giữ dữ liệu localStorage và vault, không tự di chuyển hoặc xóa lịch sử.
+- Phiên Forward cũ: Dừng (đánh dấu paused, không đóng vị thế), xuất từng phiên hoặc toàn bộ JSON, xóa có xác nhận chỉ khi đã dừng và không có vị thế/tín hiệu chờ. Kiểm tra dữ liệu thay đổi ở tab khác trước khi sửa. Lỗi lưu không thay đổi danh sách trong bộ nhớ. Cấu hình nháp Hull/M1–M5 có nút xóa riêng, không xóa phiên/journal.
+- Demo: Đồng bộ, Dừng mở lệnh, Đóng vị thế được quản lý (nếu Bridge cho phép), Xóa khỏi phiên hiện tại bằng lưu trữ. Archive cho phiên ACTIVE đã STOPPED, không có vị thế local; Bridge còn phải xác minh tài khoản không có vị thế hoặc lệnh chờ, giữ checkpoint lưu trữ và journal. Không xóa lệnh trên sàn. Preview/Start/Resume từ UI bị khóa như giai đoạn nghiên cứu.
+- Không thay đổi Hull, Entry, A/B/C, phí, Data Center hoặc chart. Không bật Forward/Demo A/B/C. Không phải bản Stable; chưa kiểm thử Binance/Windows thực tế. Hai CSV ARB cho thấy 4h A +21,39 USDT, 30m B -51,30 USDT (lệnh đóng); không dùng để tự chọn chiến lược.
+
 # V5.0.1 – Hull Intraday Exit Comparison
 
 - Một lần tải nến, ba danh mục độc lập A/B/C. Cùng HMA55, tín hiệu nến đóng, Open nến sau, SL ban đầu ATR14 SMA × 1,5, 100 USDT, 1% rủi ro dự kiến gồm phí, 1x, 0,05% mỗi chiều. Funding/slippage = 0 giả định.
