@@ -1,3 +1,12 @@
+# V5.0.6 – Hull Swing Multi-Coin Research
+
+- Nền V5.0.4, không dùng Pine V5.0.5. Giữ nguyên `js/intraday500.js`, `js/forward504.js`, Bridge, biểu đồ và lịch sử cũ.
+- Backtest → Multi-Coin · Hull Swing 4H. Tối đa 12 Coin USDT Futures, chạy tuần tự, cùng UTC cutoff 720 hoặc 1080 ngày; tự đối chiếu A/B/C gốc và A/B/C + Hull 1D (SW01–SW06). Không đổi thuật toán, chỉ Entry flip. Thiếu/xung đột nến ở 4H hoặc 1D: không công bố kết quả Coin đó. Dừng giữ các Coin đã hoàn tất.
+- Mỗi phương án: toàn kỳ, Train (360 hoặc 720 ngày), Test 360 ngày cuối. Mỗi lượt vốn độc lập 100 USDT, không mang vị thế từ Train sang Test. Xếp hạng trên Train theo MTM Net / max(DD, 0.1), sau đó Net đóng và mã SW. Chỉ hai phương án đã chọn được xét chính/dự phòng; nếu chính không đạt, không tự chọn lại theo Test. Dự phòng chỉ xuất hiện khi cả chính và dự phòng đạt. Ngưỡng Train/Full PF >=1.3, Test PF >=1; MTM DD <=15%, Net đóng/MTM dương, R/lệnh dương; min lệnh Train 30/60, Full 60, Test 30. PF vô hạn được ghi riêng; đây là tiêu chí sàng lọc ban đầu, không tối ưu hóa ngưỡng hay bảo đảm lợi nhuận.
+- Bảng đổi chỉ tiêu Net/DD/PF/Win/Số lệnh; chi tiết LONG/SHORT, lý do không đạt, từng giai đoạn. Xuất summary CSV (18 dòng/Coin đủ dữ liệu) và toàn bộ SUMMARY/TRADE của sáu phương án toàn kỳ. Bảng gần nhất lưu localStorage riêng `swingResearch506`; nhật ký đầy đủ chỉ giữ trong RAM, xuất trước khi reload. Chạy mới yêu cầu xác nhận thay bảng, không xóa Forward.
+- Lưu ứng viên chính/dự phòng vào kho DRAFT V5.0.4 (không tự tạo Forward, không tự thay chiến lược, không gửi lệnh). Forward Paper hoạt động như cũ; Demo A/B/C vẫn khóa. Không triển khai giám sát tự động/chọn lại, Intraday I01, VPS trong bản này.
+- Chưa stress funding/slippage, chưa walk-forward cuốn chiếu, chưa dữ liệu ngoài mẫu độc lập hoặc xác minh live Binance. MTM DD tính theo giá đóng nến như Engine gốc, không phải worst intrabar DD. Kết quả browser test là nến giả lập.
+
 # Cập nhật V5.0.4
 
 1. Sao lưu JSON cấu hình, Forward và dữ liệu cần giữ. Upload Web Lite vào GitHub giữ đúng cây thư mục; không upload bản Local Validation. Ctrl+F5.
