@@ -1,3 +1,9 @@
+# V5.0.6.1 – Hotfix chọn phương án Swing
+
+- Chọn đúng một dòng SW01–SW06 cho Coin đang xem; mặc định ứng viên chính nếu có. Lưu từng phương án, không lưu cả sáu. Phương án ngoài ứng viên chính/dự phòng cần xác nhận chỉ thử Paper, không được coi là đạt sàng lọc.
+- Phản hồi thành công/trùng/lỗi ngay dưới nút; mở Forward chọn đúng nháp vừa lưu. Không tự tạo phiên, không tự thay chiến lược, không mở Demo.
+- Giữ dữ liệu `swingResearch506`, kho `intraday500drafts`, lịch sử Paper, Engine V5.0.4 và tiêu chí sàng lọc V5.0.6. Upload Web Lite giữ cấu trúc, Ctrl+F5; không xóa localStorage. Có thể dùng bảng Multi-Coin đã lưu.
+
 # V5.0.6 – Hull Swing Multi-Coin Research
 
 - Nền V5.0.4, không dùng Pine V5.0.5. Giữ nguyên `js/intraday500.js`, `js/forward504.js`, Bridge, biểu đồ và lịch sử cũ.
