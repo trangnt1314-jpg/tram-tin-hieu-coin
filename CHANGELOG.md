@@ -1,3 +1,14 @@
+# V5.0.4 – Hull Research & Paper Forward
+
+- Giữ nguyên công thức Hull, Entry, A/B/C, SL, phí, khung lớn và các kết quả Backtest V5.0.3. Chỉ mở rộng kiểm tra phạm vi nến cho Forward.
+- Xuất tất cả CSV theo một lượt chạy (3 hoặc 6 cấu hình), recordType SUMMARY/TRADE, kể cả cấu hình không có lệnh. Giữ xuất riêng dòng chọn. Bảng so sánh gốc/MTF có Δ Net, MTM DD, PF, số lệnh.
+- Phân biệt Swing 4H và Intraday khung nhỏ (không ép đóng cuối ngày).
+- Tạo phiên Paper từ draft A/B/C 5.0.1/5.0.3 chính xác. Dữ liệu từ mốc nến kế tiếp sau khi tạo, warm-up trước mốc chỉ để tính chỉ báo. Mô phỏng lại cùng Engine trên nến đã đóng; không giả định khớp lệnh thật. Giữ mốc bắt đầu cố định, kiểm tra SHA-256 dữ liệu đã sử dụng, từ chối dữ liệu thay đổi hoặc thiếu. Phiên được lưu localStorage riêng (hullPaper504), tối đa 10 phiên, không ghi đè Forward cũ. Dừng đóng băng; tiếp tục mô phỏng bù cả khoảng dừng. Xóa chỉ khi đã dừng và không còn vị thế. Có sao lưu JSON, chưa có chức năng nhập lại phiên Paper. API Key không nằm trong cấu hình.
+- Cập nhật thủ công hoặc mỗi phút khi trang hiển thị. Đóng web/tắt máy thì ngừng, mở lại tải bù; không chạy 24/7. Khớp mô phỏng chỉ được ghi sau khi nến đóng. Forward không phải holdout độc lập tự động; Demo execution vẫn khóa. Không đổi Bridge hoặc Scanner legacy.
+- 237/237 Node, 45/45 Python; Chromium ngoại tuyến kiểm thử xuất CSV, chuyển cấu hình, Paper replay, dừng và legacy controls. Dùng nến giả lập; chưa kiểm tra Binance live, TradingView parity, Windows hoặc online browser.
+
+---
+
 # V5.0.3 – Hull Multi-Timeframe Comparison
 
 - Một checkbox **So sánh thêm Hull khung lớn**, mặc định tắt. Tắt: 3 lượt A/B/C gốc; bật: 6 lượt đối chứng trên cùng bộ nến khung Entry, vốn và chi phí. Không thêm chỉ báo, không thay đổi cách thoát lệnh A/B/C.

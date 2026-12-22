@@ -1,3 +1,11 @@
+# Cập nhật V5.0.4
+
+1. Sao lưu JSON cấu hình, Forward và dữ liệu cần giữ. Upload Web Lite vào GitHub giữ đúng cây thư mục; không upload bản Local Validation. Ctrl+F5.
+2. Backtest chọn token, khung, phạm vi và tùy chọn so sánh Hull lớn. Bấm Xuất tất cả CSV để lấy cả SUMMARY và TRADE trong một file; có thể chọn dòng rồi xuất riêng như cũ.
+3. Chọn dòng đúng token/khung/Exit A/B/C/MTF, lưu cấu hình, mở Forward/Demo, chọn cấu hình trong kho rồi bấm Tạo Forward. Chờ nến đầu đóng hoặc bấm Cập nhật. Chỉ mô phỏng nến mới kể từ mốc bắt đầu, không tính lịch sử Backtest vào phiên. Không bật Demo.
+4. Phiên Paper lưu cùng origin/hồ sơ trình duyệt. Dừng là đóng băng mô phỏng; Tiếp tục tải bù cả thời gian dừng. Xóa chỉ khi dừng và không còn vị thế; xuất JSON trước. JSON sao lưu phiên mới chưa hỗ trợ nhập lại. Giữ Forward cũ trong mục thu gọn. Không xóa cache khi chưa sao lưu.
+5. Dữ liệu thiếu/xung đột hoặc thay đổi từ lần cập nhật trước: báo lỗi, giữ kết quả cũ, không tự bỏ nến. Chạy trên HTTPS hoặc localhost để dùng SHA-256.
+
 # Cập nhật V5.0.3 – Hull đa khung
 
 1. Sao lưu các cấu hình JSON và phiên Forward/Demo quan trọng; giữ bản V5.0.2. Nếu còn vị thế Demo, kiểm tra và quản lý trên sàn trước khi dừng Bridge. Không xóa cache/localStorage.
