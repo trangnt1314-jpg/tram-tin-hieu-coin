@@ -1,3 +1,16 @@
+# V5.0.5 – Hull Suite Strategy (Pine v4)
+
+- Backtest mặc định thay A/B/C bằng điều kiện HULL[0] > HULL[2] / < HULL[2] trên mọi nến đóng. HMA 55, Close, mặc định LONG; Futures chọn SHORT hoặc cả hai. Pyramiding 1; đối hướng đóng/đảo tại Open nến sau. Bằng nhau: không lệnh mới. Không SL/TP, RR, ATR, MTF, trailing hoặc risk gate trong Engine mới.
+- Vốn mô phỏng 100 USDT (giữ quy ước app), 100% equity danh nghĩa, fractional quantity, không leverage bổ sung. Phí mặc định 0 theo Pine, tùy chọn 0,05% mỗi chiều. Không funding/slippage/margin/liquidation. Không khẳng định kết quả trùng TradingView; cần cùng nguồn nến, warm-up, date range và broker settings. Source Close; Length 10–200, warm-up 1.000 nến; phạm vi 360/720/1080/1800 ngày UTC, không dùng ngày tùy chỉnh của Pine.
+- Giữ nguyên biểu đồ, cùng công thức Hull trong overlay mới và Backtest; Scanner và tín hiệu phân tích nâng cao vẫn legacy, chưa đồng bộ. Không sử dụng chúng làm tín hiệu Pine. A/B/C và lịch sử giữ riêng; truy cập từ Nghiên cứu A/B/C cũ.
+- Forward Paper mới sử dụng cùng Engine, kho riêng hullPineDrafts505 / hullPaper505. Các phiên cũ giữ nguyên Engine; không tự migrate. Tạo phiên từ cấu hình đã lưu, chỉ nến đóng, tải bù khi mở lại; không chạy khi tắt máy. Không gửi lệnh Binance. Demo mới vẫn khóa.
+- Dữ liệu thiếu/xung đột: dừng. Vị thế mở không ép đóng cuối kỳ; MTM và lãi đóng tách riêng. Mô hình không thanh lý, dừng nếu equity không dương. Không dùng kết quả phí 0 để kết luận khả năng sinh lời thực tế.
+- Kiểm thử: Node 244/244; Python 45/45; Chromium ngoại tuyến: Pine Backtest/CSV/Forward, A/B/C 503, Forward 504 PASS. Không kiểm thử Binance trực tiếp, TradingView parity hoặc Windows.
+
+Cập nhật: chỉ upload Web Lite lên GitHub; Local & Validation giải nén vào thư mục riêng trên máy. Sao lưu dữ liệu/JSON trước khi cập nhật; không xóa cache/localStorage. Chạy lại Backtest với ARBUSDT 4H, chọn LONG (Pine gốc) hoặc LONG + SHORT và cùng 720 ngày để đối chiếu. Chạy thêm phí 0,05% mỗi chiều để đánh giá sau chi phí. Không so trực tiếp với A/B/C cũ vì sizing và quy tắc thoát khác.
+
+---
+
 # Cập nhật V5.0.4
 
 1. Sao lưu JSON cấu hình, Forward và dữ liệu cần giữ. Upload Web Lite vào GitHub giữ đúng cây thư mục; không upload bản Local Validation. Ctrl+F5.
