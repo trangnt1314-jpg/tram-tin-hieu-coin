@@ -1,3 +1,13 @@
+# V5.0.7 – Giám sát hiệu suất Hull Swing
+
+- Nền V5.0.6.1. Engine Hull A/B/C V5.0.4, tiêu chí Multi-Coin, lựa chọn riêng SW01–06, Forward replay và Bridge giữ nguyên.
+- Forward / Demo → Giám sát chiến lược Swing: mỗi phiên Hull Futures 4H Entry flip có trạng thái riêng. Đọc dữ liệu mô phỏng đã lưu, không thay đổi phiên, không tự mở/dừng/đổi lệnh. Các phiên Intraday và legacy không tham gia giám sát này.
+- Net/PF/R trung bình/Win theo 30/90/180 ngày đã đủ độ dài và tối thiểu 5/10/20 lệnh; theo 20/50 lệnh gần nhất nếu đủ mẫu. MTM DD toàn phiên theo Engine, không phải DD cuốn chiếu. Cửa sổ lấy mốc nến đóng cuối cùng đã kiểm chứng, có thể chồng lấp. Cảnh báo dữ liệu cũ nếu chậm hơn một nến so với mốc hiện tại. Thiếu dữ liệu hiển thị rõ, không coi là 0.
+- Đề nghị tạm dừng/rà soát nếu MTM DD toàn phiên >15%, hoặc 90 ngày và 20 lệnh cùng suy giảm. Suy giảm nếu Net âm, PF <1, hoặc R/lệnh âm; các ngưỡng chỉ là giả thuyết nghiên cứu. Không tự dừng. Nút Dừng cũ vẫn đóng băng toàn phiên và Tiếp tục tải bù; không phải chặn lệnh mới trong khi giữ quản trị vị thế. Nếu còn vị thế mô phỏng, theo dõi đến khi đóng trước khi dừng/chuyển phương án.
+- Rà soát mỗi 30 ngày tính từ lúc tạo phiên hoặc lần ghi nhận rà soát gần nhất; nhắc trong web khi mở. Lịch sử rà soát và lưu ứng viên ở kho riêng swingReview507 (tối đa 1000 bản ghi, không tự xóa); xuất JSON. Không đồng bộ cloud.
+- Muốn chọn lại: chạy Multi-Coin với ngày kết thúc mới hơn cấu hình cũ. Chỉ đề xuất ứng viên chính/dự phòng khác SW hiện tại, đủ Train/Test/Toàn kỳ từ batch hoàn tất, cùng Coin. Cần xác nhận thủ công để lưu DRAFT Paper, không tự tạo phiên hay sửa phiên cũ; dữ liệu Test có thể trùng các giai đoạn đã nghiên cứu, không bảo đảm ngoài mẫu độc lập. Duy trì giới hạn 10 phiên Forward và kho nháp hiện tại.
+- Chưa có tự động chuyển phương án, VPS/24h, lệnh Binance Demo, funding/slippage thực tế. Không đổi API Key, không xóa localStorage. Kiểm thử bằng nến/dữ liệu giả lập, chưa xác minh Binance trực tiếp.
+
 # V5.0.6.1 – Hotfix chọn phương án Swing
 
 - Chọn đúng một dòng SW01–SW06 cho Coin đang xem; mặc định ứng viên chính nếu có. Lưu từng phương án, không lưu cả sáu. Phương án ngoài ứng viên chính/dự phòng cần xác nhận chỉ thử Paper, không được coi là đạt sàng lọc.
